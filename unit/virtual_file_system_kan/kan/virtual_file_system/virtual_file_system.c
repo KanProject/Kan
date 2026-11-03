@@ -760,17 +760,8 @@ static bool file_system_watcher_add_real_watcher (struct file_system_watcher_t *
         return false;
     }
 
-    void *spot = kan_dynamic_array_add_last (&watcher->real_file_system_attachments);
-    if (!spot)
-    {
-        kan_dynamic_array_set_capacity (&watcher->real_file_system_attachments,
-                                        KAN_MAX (1u, watcher->real_file_system_attachments.capacity * 2u));
-        spot = kan_dynamic_array_add_last (&watcher->real_file_system_attachments);
-        KAN_ASSERT (spot)
-    }
-
-    struct real_file_system_watcher_attachment_t *attachment = (struct real_file_system_watcher_attachment_t *) spot;
-
+    struct real_file_system_watcher_attachment_t *attachment =
+        kan_dynamic_array_add_last_x2m1 (&watcher->real_file_system_attachments);
     attachment->mount_point = mount_point;
     attachment->real_watcher = real_watcher;
     attachment->iterator = kan_file_system_watcher_iterator_create (attachment->real_watcher);
@@ -2926,14 +2917,8 @@ static struct read_only_pack_registry_item_t *read_only_pack_builder_add_item (s
                                                                                const char *path_in_pack)
 {
     struct read_only_pack_registry_item_t *item =
-        (struct read_only_pack_registry_item_t *) kan_dynamic_array_add_last (&builder->registry.items);
-
-    if (!item)
-    {
-        kan_dynamic_array_set_capacity (&builder->registry.items, builder->registry.items.capacity * 2u);
-        item = (struct read_only_pack_registry_item_t *) kan_dynamic_array_add_last (&builder->registry.items);
-        KAN_ASSERT (item)
-    }
+        (struct read_only_pack_registry_item_t *) kan_dynamic_array_add_last_x2mm (
+            &builder->registry.items, KAN_VIRTUAL_FILE_SYSTEM_ROPACKH_INITIAL_ITEMS);
 
     const kan_instance_size_t path_length = (kan_instance_size_t) strlen (path_in_pack);
     item->path = kan_allocate_general (read_only_pack_operation_allocation_group, path_length + 1u, alignof (char));

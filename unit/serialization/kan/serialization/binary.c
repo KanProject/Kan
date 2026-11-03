@@ -963,19 +963,6 @@ static struct interned_string_lookup_node_t *script_storage_get_or_create_intern
     return node;
 }
 
-static inline void add_to_script_size_array (struct kan_dynamic_array_t *array, kan_instance_size_t value)
-{
-    void *spot = kan_dynamic_array_add_last (array);
-    if (!spot)
-    {
-        kan_dynamic_array_set_capacity (array, array->capacity * 2u);
-        spot = kan_dynamic_array_add_last (array);
-    }
-
-    KAN_ASSERT (spot)
-    *(kan_instance_size_t *) spot = value;
-}
-
 static void script_storage_ensure_interned_string_lookup_generated (struct script_storage_t *storage,
                                                                     struct interned_string_lookup_node_t *node);
 
@@ -990,7 +977,8 @@ static inline void add_struct_interned_string_lookup (struct kan_dynamic_array_t
 
     for (kan_memory_size_t index = 0u; index < other_node->interned_string_absolute_positions_count; ++index)
     {
-        add_to_script_size_array (temporary_array, other_node->interned_string_absolute_positions[index] + offset);
+        *(kan_instance_size_t *) kan_dynamic_array_add_last_x2m16 (temporary_array) =
+            other_node->interned_string_absolute_positions[index] + offset;
     }
 }
 
@@ -1138,7 +1126,8 @@ static void script_storage_ensure_interned_string_lookup_generated (struct scrip
         switch (field->archetype)
         {
         case KAN_REFLECTION_ARCHETYPE_INTERNED_STRING:
-            add_to_script_size_array (&temporary_array, (kan_instance_size_t) field->offset);
+            *(kan_instance_size_t *) kan_dynamic_array_add_last_x2m16 (&temporary_array) =
+                (kan_instance_size_t) field->offset;
             break;
 
         case KAN_REFLECTION_ARCHETYPE_STRUCT:
@@ -1164,9 +1153,8 @@ static void script_storage_ensure_interned_string_lookup_generated (struct scrip
             case KAN_REFLECTION_ARCHETYPE_INTERNED_STRING:
                 for (kan_memory_size_t index = 0u; index < field->archetype_inline_array.item_count; ++index)
                 {
-                    add_to_script_size_array (
-                        &temporary_array,
-                        (kan_instance_size_t) (field->offset + index * sizeof (kan_interned_string_t)));
+                    *(kan_instance_size_t *) kan_dynamic_array_add_last_x2m16 (&temporary_array) =
+                        (kan_instance_size_t) (field->offset + index * sizeof (kan_interned_string_t));
                 }
 
                 break;
@@ -1245,16 +1233,7 @@ static kan_instance_size_t interned_string_registry_add_string_internal (struct 
 {
     KAN_ASSERT (registry->index_to_value.size <= UINT32_MAX)
     const kan_instance_size_t index = registry->index_to_value.size;
-    void *spot = kan_dynamic_array_add_last (&registry->index_to_value);
-
-    if (!spot)
-    {
-        kan_dynamic_array_set_capacity (&registry->index_to_value, registry->index_to_value.capacity * 2u);
-        spot = kan_dynamic_array_add_last (&registry->index_to_value);
-    }
-
-    KAN_ASSERT (spot)
-    *(kan_interned_string_t *) spot = interned_string;
+    *(kan_interned_string_t *) kan_dynamic_array_add_last_x2m16 (&registry->index_to_value) = interned_string;
 
     if (!registry->load_only)
     {
@@ -1383,14 +1362,7 @@ static inline void serialization_common_state_push_script_state (
     bool calculate_conditions)
 {
     struct script_state_t *script_state =
-        (struct script_state_t *) kan_dynamic_array_add_last (&serialization_state->script_state_stack);
-    if (!script_state)
-    {
-        kan_dynamic_array_set_capacity (&serialization_state->script_state_stack,
-                                        serialization_state->script_state_stack.capacity * 2u);
-    }
-
-    KAN_ASSERT (script_state)
+        (struct script_state_t *) kan_dynamic_array_add_last_x2m1 (&serialization_state->script_state_stack);
     script_state->script = script;
     script_state->instance = instance;
 

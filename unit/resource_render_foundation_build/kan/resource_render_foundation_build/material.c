@@ -257,14 +257,7 @@ static enum kan_resource_build_rule_result_t material_transient_build (
             kan_resource_rpl_options_append (&pipeline_header.instance_options, &pass_header->options);
 
             struct kan_resource_material_pipeline_transient_t *transient =
-                kan_dynamic_array_add_last (&output->pipelines);
-
-            if (!transient)
-            {
-                kan_dynamic_array_set_capacity (&output->pipelines, output->pipelines.size * 2u);
-                transient = kan_dynamic_array_add_last (&output->pipelines);
-            }
-
+                kan_dynamic_array_add_last_x2m1 (&output->pipelines);
             transient->pass_name = pass_header->name;
             transient->variant_name = variant_header->name;
 
@@ -302,14 +295,7 @@ static enum kan_resource_build_rule_result_t material_transient_build (
             kan_resource_rpl_options_init_copy (&pipeline_header.instance_options, &pass_header->options);
 
             struct kan_resource_material_pipeline_transient_t *transient =
-                kan_dynamic_array_add_last (&output->pipelines);
-
-            if (!transient)
-            {
-                kan_dynamic_array_set_capacity (&output->pipelines, output->pipelines.size * 2u);
-                transient = kan_dynamic_array_add_last (&output->pipelines);
-            }
-
+                kan_dynamic_array_add_last_x2m1 (&output->pipelines);
             transient->pass_name = pass_header->name;
             transient->variant_name = NULL;
 

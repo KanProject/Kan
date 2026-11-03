@@ -6,9 +6,6 @@ concrete_require (SCOPE PRIVATE ABSTRACT error log memory reflection CONCRETE_IN
 setup_core_preprocessing ()
 
 set (KAN_CONTEXT_SYSTEM_INITIAL_BUCKETS "17" CACHE STRING "Initial count of buckets for systems hash storage.")
-set (KAN_CONTEXT_SYSTEM_CONNECTIONS_INITIAL_COUNT "4" CACHE STRING "Initial size for outgoing connections array.")
-
 concrete_compile_definitions (
         PRIVATE
-        KAN_CONTEXT_SYSTEM_INITIAL_BUCKETS=${KAN_CONTEXT_SYSTEM_INITIAL_BUCKETS}
-        KAN_CONTEXT_SYSTEM_CONNECTIONS_INITIAL_COUNT=${KAN_CONTEXT_SYSTEM_CONNECTIONS_INITIAL_COUNT})
+        KAN_CONTEXT_SYSTEM_INITIAL_BUCKETS=${KAN_CONTEXT_SYSTEM_INITIAL_BUCKETS})

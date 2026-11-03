@@ -325,15 +325,12 @@ static void test_global (kan_interned_string_t test_mutator)
     definition.world_name = kan_string_intern ("root_world");
     definition.scheduler_name = kan_string_intern (KAN_UNIVERSE_TRIVIAL_SCHEDULER_NAME);
 
-    kan_dynamic_array_set_capacity (&definition.pipelines, 1u);
     struct kan_universe_world_pipeline_definition_t *update_pipeline =
-        kan_dynamic_array_add_last (&definition.pipelines);
+        kan_dynamic_array_add_last_x2m1 (&definition.pipelines);
 
     kan_universe_world_pipeline_definition_init (update_pipeline);
     update_pipeline->name = kan_string_intern (KAN_UNIVERSE_TRIVIAL_SCHEDULER_PIPELINE_NAME);
-
-    kan_dynamic_array_set_capacity (&update_pipeline->mutators, 1u);
-    *(kan_interned_string_t *) kan_dynamic_array_add_last (&update_pipeline->mutators) = test_mutator;
+    *(kan_interned_string_t *) kan_dynamic_array_add_last_x2m1 (&update_pipeline->mutators) = test_mutator;
 
     kan_universe_deploy_root (universe, &definition);
     kan_universe_world_definition_shutdown (&definition);

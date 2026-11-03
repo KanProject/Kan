@@ -580,15 +580,7 @@ static bool emit_meta_gather_parameters_process_field (struct rpl_compiler_insta
         struct kan_dynamic_array_t *parameters =
             tail ? &meta_output->tail_item_parameters : &meta_output->main_parameters;
 
-        struct kan_rpl_meta_parameter_t *parameter = kan_dynamic_array_add_last (parameters);
-
-        if (!parameter)
-        {
-            kan_dynamic_array_set_capacity (parameters, KAN_MAX (1u, parameters->size * 2u));
-            parameter = kan_dynamic_array_add_last (parameters);
-            KAN_ASSERT (parameter)
-        }
-
+        struct kan_rpl_meta_parameter_t *parameter = kan_dynamic_array_add_last_x2m1 (parameters);
         kan_rpl_meta_parameter_init (parameter);
         parameter->name = kan_char_sequence_intern (name_generation_buffer->buffer + name_skip_offset,
                                                     name_generation_buffer->buffer + name_generation_buffer->size);

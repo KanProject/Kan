@@ -186,16 +186,7 @@ static void scan_potential_resource_type (struct kan_resource_reflected_data_sto
 #endif
 
             struct kan_resource_reflected_data_build_rule_t *rule_output =
-                kan_dynamic_array_add_last (&node->produced_from);
-
-            if (!rule_output)
-            {
-                kan_dynamic_array_set_capacity (
-                    &node->produced_from,
-                    KAN_MAX (KAN_RESOURCE_PIPELINE_RD_BUILD_RULE_CAPACITY, node->produced_from.size * 2u));
-                rule_output = kan_dynamic_array_add_last (&node->produced_from);
-            }
-
+                kan_dynamic_array_add_last_x2m1 (&node->produced_from);
             kan_allocation_group_stack_push (node->produced_from.allocation_group);
             kan_resource_reflected_data_build_rule_init (rule_output);
             kan_allocation_group_stack_pop ();
@@ -222,16 +213,8 @@ static void scan_potential_resource_type (struct kan_resource_reflected_data_sto
 
         if (resource_type->flags & KAN_RESOURCE_TYPE_ROOT)
         {
-            kan_interned_string_t *spot = kan_dynamic_array_add_last (&output->root_resource_type_names);
-            if (!spot)
-            {
-                kan_dynamic_array_set_capacity (&output->root_resource_type_names,
-                                                KAN_MAX (1u, output->root_resource_type_names.size * 2u));
-                spot = kan_dynamic_array_add_last (&output->root_resource_type_names);
-                KAN_ASSERT (spot)
-            }
-
-            *spot = struct_to_scan->name;
+            *(kan_interned_string_t *) kan_dynamic_array_add_last_x2m1 (&output->root_resource_type_names) =
+                struct_to_scan->name;
         }
     }
 #if defined(KAN_WITH_ASSERT)
@@ -244,21 +227,6 @@ static void scan_potential_resource_type (struct kan_resource_reflected_data_sto
                               "Type \"%s\" has build rule meta, but has no resource type meta.", struct_to_scan->name)
     }
 #endif
-}
-
-static inline struct kan_resource_reflected_data_referencer_field_t *referencer_struct_scan_add_field (
-    struct kan_resource_reflected_data_referencer_struct_t *data, const struct kan_reflection_struct_t *scanned_struct)
-{
-    struct kan_resource_reflected_data_referencer_field_t *spot = kan_dynamic_array_add_last (&data->fields_to_check);
-    if (!spot)
-    {
-        kan_dynamic_array_set_capacity (
-            &data->fields_to_check, KAN_MAX (1u + scanned_struct->fields_count / 4u, data->fields_to_check.size * 2u));
-        spot = kan_dynamic_array_add_last (&data->fields_to_check);
-    }
-
-    KAN_ASSERT (spot)
-    return spot;
 }
 
 static bool scan_potential_referencer_struct (struct kan_resource_reflected_data_storage_t *output,
@@ -329,11 +297,11 @@ static bool scan_potential_referencer_struct (struct kan_resource_reflected_data
                 scan_potential_referencer_struct (
                     output, kan_reflection_registry_query_struct (output->registry, contains_struct_with_name)))
             {
-                *referencer_struct_scan_add_field (data, struct_to_scan) =
-                    (struct kan_resource_reflected_data_referencer_field_t) {
-                        .field = field,
-                        .referenced_type = NULL,
-                        .flags = 0u,
+                *(struct kan_resource_reflected_data_referencer_field_t *) kan_dynamic_array_add_last_x2m16 (
+                    &data->fields_to_check) = (struct kan_resource_reflected_data_referencer_field_t) {
+                    .field = field,
+                    .referenced_type = NULL,
+                    .flags = 0u,
                 };
             }
 
@@ -378,11 +346,11 @@ static bool scan_potential_referencer_struct (struct kan_resource_reflected_data
         }
 #endif
 
-        *referencer_struct_scan_add_field (data, struct_to_scan) =
-            (struct kan_resource_reflected_data_referencer_field_t) {
-                .field = field,
-                .referenced_type = kan_string_intern (resource_reference->type_name),
-                .flags = resource_reference->flags,
+        *(struct kan_resource_reflected_data_referencer_field_t *) kan_dynamic_array_add_last_x2m16 (
+            &data->fields_to_check) = (struct kan_resource_reflected_data_referencer_field_t) {
+            .field = field,
+            .referenced_type = kan_string_intern (resource_reference->type_name),
+            .flags = resource_reference->flags,
         };
     }
 
@@ -519,14 +487,7 @@ static void add_detected_reference (struct kan_dynamic_array_t *output,
         }
     }
 
-    struct kan_resource_log_reference_t *spot = kan_dynamic_array_add_last (output);
-    if (!spot)
-    {
-        kan_dynamic_array_set_capacity (output, KAN_MAX (1u, output->capacity * 2u));
-        spot = kan_dynamic_array_add_last (output);
-        KAN_ASSERT (spot)
-    }
-
+    struct kan_resource_log_reference_t *spot = kan_dynamic_array_add_last_x2m1 (output);
     spot->type = type;
     spot->name = name;
     spot->flags = log_flags;

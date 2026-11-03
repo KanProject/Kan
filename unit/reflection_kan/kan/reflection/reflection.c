@@ -2403,15 +2403,7 @@ static inline void compiled_patch_section_stack_go_to (kan_reflection_registry_t
     case KAN_REFLECTION_PATCH_SECTION_TYPE_DYNAMIC_ARRAY_APPEND:
     {
         struct kan_dynamic_array_t *array = source;
-        target = kan_dynamic_array_add_last (array);
-
-        if (!target)
-        {
-            kan_dynamic_array_set_capacity (array,
-                                            KAN_MAX (KAN_REFLECTION_PATCH_ARRAY_APPEND_BASE_COUNT, array->size * 2u));
-            target = kan_dynamic_array_add_last (array);
-            KAN_ASSERT (target);
-        }
+        target = kan_dynamic_array_add_last_x2mm (array, KAN_REFLECTION_PATCH_ARRAY_APPEND_BASE_COUNT);
 
         if (section_data->source_field->archetype_dynamic_array.item_archetype == KAN_REFLECTION_ARCHETYPE_STRUCT)
         {

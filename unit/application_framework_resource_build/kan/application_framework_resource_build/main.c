@@ -175,17 +175,8 @@ int main (int argc, char **argv)
             break;
 
         case ARGUMENT_MODE_PLUGINS:
-        {
-            kan_interned_string_t *spot = kan_dynamic_array_add_last (&setup.plugins);
-            if (!spot)
-            {
-                kan_dynamic_array_set_capacity (&setup.plugins, KAN_MAX (1u, setup.plugins.size * 2u));
-                spot = kan_dynamic_array_add_last (&setup.plugins);
-            }
-
-            *spot = kan_string_intern (argument);
+            *(kan_interned_string_t *) kan_dynamic_array_add_last_x2m1 (&setup.plugins) = kan_string_intern (argument);
             break;
-        }
         }
     }
 

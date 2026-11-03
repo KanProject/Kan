@@ -4563,15 +4563,8 @@ static bool build_intermediate_expression (struct rpl_parser_t *instance,
 {
     bool result = true;
     *index_output = intermediate->expression_storage.size;
-    struct kan_rpl_expression_t *output = kan_dynamic_array_add_last (&intermediate->expression_storage);
-
-    if (!output)
-    {
-        kan_dynamic_array_set_capacity (&intermediate->expression_storage, intermediate->expression_storage.size * 2u);
-        output = kan_dynamic_array_add_last (&intermediate->expression_storage);
-        KAN_ASSERT (output)
-    }
-
+    struct kan_rpl_expression_t *output = kan_dynamic_array_add_last_x2mm (
+        &intermediate->expression_storage, KAN_RPL_INTERMEDIATE_EXPRESSION_STORAGE_SIZE);
     output->type = expression->type;
     output->source_name = expression->source_log_name;
     output->source_line = (kan_instance_size_t) expression->source_line;

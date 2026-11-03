@@ -209,15 +209,8 @@ void kan_log_callback_add (kan_log_callback_t callback, kan_memory_size_t user_d
     KAN_ATOMIC_INT_SCOPED_LOCK (&logging_context_lock)
     ensure_logging_context_initialized ();
 
-    struct callback_t *callback_item =
-        (struct callback_t *) kan_dynamic_array_add_last (&logging_context.callback_array);
-
-    if (!callback_item)
-    {
-        kan_dynamic_array_set_capacity (&logging_context.callback_array, logging_context.callback_array.capacity * 2u);
-        callback_item = (struct callback_t *) kan_dynamic_array_add_last (&logging_context.callback_array);
-    }
-
+    struct callback_t *callback_item = (struct callback_t *) kan_dynamic_array_add_last_x2mm (
+        &logging_context.callback_array, KAN_LOG_CATEGORIES_CALLBACK_ARRAY_INITIAL_SIZE);
     callback_item->callback = callback;
     callback_item->user_data = user_data;
 }

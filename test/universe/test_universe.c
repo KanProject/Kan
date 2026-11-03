@@ -472,15 +472,11 @@ KAN_TEST_CASE (update_only)
     definition.world_name = kan_string_intern ("root_world");
     definition.scheduler_name = kan_string_intern ("run_only_update");
 
-    kan_dynamic_array_set_capacity (&definition.pipelines, 1u);
     struct kan_universe_world_pipeline_definition_t *update_pipeline =
-        kan_dynamic_array_add_last (&definition.pipelines);
-
+        kan_dynamic_array_add_last_x2m1 (&definition.pipelines);
     kan_universe_world_pipeline_definition_init (update_pipeline);
     update_pipeline->name = kan_string_intern ("update");
-
-    kan_dynamic_array_set_capacity (&update_pipeline->mutators, 1u);
-    *(kan_interned_string_t *) kan_dynamic_array_add_last (&update_pipeline->mutators) =
+    *(kan_interned_string_t *) kan_dynamic_array_add_last_x2m1 (&update_pipeline->mutators) =
         kan_string_intern ("update_only");
 
     kan_universe_deploy_root (universe, &definition);
@@ -532,9 +528,7 @@ KAN_TEST_CASE (update_several_pipelines)
 
     kan_universe_world_pipeline_definition_init (second_update_pipeline);
     second_update_pipeline->name = kan_string_intern ("second_update");
-
-    kan_dynamic_array_set_capacity (&second_update_pipeline->mutators, 1u);
-    *(kan_interned_string_t *) kan_dynamic_array_add_last (&second_update_pipeline->mutators) =
+    *(kan_interned_string_t *) kan_dynamic_array_add_last_x2m1 (&second_update_pipeline->mutators) =
         kan_string_intern ("second_update_stub");
 
     kan_universe_deploy_root (universe, &definition);
@@ -568,18 +562,14 @@ KAN_TEST_CASE (update_mutator_multiple_threads)
     definition.world_name = kan_string_intern ("root_world");
     definition.scheduler_name = kan_string_intern ("run_only_update");
 
-    kan_dynamic_array_set_capacity (&definition.pipelines, 1u);
     struct kan_universe_world_pipeline_definition_t *update_pipeline =
-        kan_dynamic_array_add_last (&definition.pipelines);
-
+        kan_dynamic_array_add_last_x2m1 (&definition.pipelines);
     kan_universe_world_pipeline_definition_init (update_pipeline);
     update_pipeline->name = kan_string_intern ("update");
 
-    kan_dynamic_array_set_capacity (&update_pipeline->mutators, 1u);
-    kan_dynamic_array_set_capacity (&update_pipeline->mutator_groups, 1u);
-    *(kan_interned_string_t *) kan_dynamic_array_add_last (&update_pipeline->mutators) =
+    *(kan_interned_string_t *) kan_dynamic_array_add_last_x2m1 (&update_pipeline->mutators) =
         kan_string_intern ("update_only");
-    *(kan_interned_string_t *) kan_dynamic_array_add_last (&update_pipeline->mutator_groups) =
+    *(kan_interned_string_t *) kan_dynamic_array_add_last_x2m1 (&update_pipeline->mutator_groups) =
         kan_string_intern ("multiple_threads_test");
 
     kan_universe_deploy_root (universe, &definition);
@@ -630,47 +620,37 @@ KAN_TEST_CASE (update_hierarchy)
     {                                                                                                                  \
         (DEFINITION)->scheduler_name = kan_string_intern ("update_with_children");                                     \
                                                                                                                        \
-        kan_dynamic_array_set_capacity (&(DEFINITION)->configuration, 1u);                                             \
         struct kan_universe_world_configuration_t *configuration =                                                     \
-            kan_dynamic_array_add_last (&(DEFINITION)->configuration);                                                 \
+            kan_dynamic_array_add_last_x2m1 (&(DEFINITION)->configuration);                                            \
         kan_universe_world_configuration_init (configuration);                                                         \
         configuration->name = kan_string_intern ("counter");                                                           \
                                                                                                                        \
-        kan_dynamic_array_set_capacity (&configuration->layers, 1u);                                                   \
         struct kan_universe_world_configuration_layer_t *variant =                                                     \
-            kan_dynamic_array_add_last (&configuration->layers);                                                       \
+            kan_dynamic_array_add_last_x2m1 (&configuration->layers);                                                  \
         kan_universe_world_configuration_layer_init (variant);                                                         \
                                                                                                                        \
         kan_reflection_patch_builder_add_chunk (patch_builder, KAN_REFLECTION_PATCH_BUILDER_SECTION_ROOT, 0u,          \
                                                 sizeof (kan_instance_size_t), INDEX);                                  \
         variant->data = kan_reflection_patch_builder_build (patch_builder, registry, config_type);                     \
                                                                                                                        \
-        kan_dynamic_array_set_capacity (&(DEFINITION)->pipelines, 1u);                                                 \
         struct kan_universe_world_pipeline_definition_t *update_pipeline =                                             \
-            kan_dynamic_array_add_last (&(DEFINITION)->pipelines);                                                     \
-                                                                                                                       \
+            kan_dynamic_array_add_last_x2m1 (&(DEFINITION)->pipelines);                                                \
         kan_universe_world_pipeline_definition_init (update_pipeline);                                                 \
         update_pipeline->name = kan_string_intern ("update");                                                          \
-                                                                                                                       \
-        kan_dynamic_array_set_capacity (&update_pipeline->mutators, 1u);                                               \
-        *(kan_interned_string_t *) kan_dynamic_array_add_last (&update_pipeline->mutators) =                           \
+        *(kan_interned_string_t *) kan_dynamic_array_add_last_x2m1 (&update_pipeline->mutators) =                      \
             kan_string_intern ("world_update_counter");                                                                \
     }
 
     BUILD_WORLD_DEFINITION (&definition, &_0u)
 
-    kan_dynamic_array_set_capacity (&definition.children, 1u);
     struct kan_universe_world_definition_t *child_level_1_definition =
-        kan_dynamic_array_add_last (&definition.children);
-
+        kan_dynamic_array_add_last_x2m1 (&definition.children);
     kan_universe_world_definition_init (child_level_1_definition);
     child_level_1_definition->world_name = kan_string_intern ("world_level_1");
     BUILD_WORLD_DEFINITION (child_level_1_definition, &_1u)
 
-    kan_dynamic_array_set_capacity (&child_level_1_definition->children, 1u);
     struct kan_universe_world_definition_t *child_level_2_definition =
-        kan_dynamic_array_add_last (&child_level_1_definition->children);
-
+        kan_dynamic_array_add_last_x2m1 (&child_level_1_definition->children);
     kan_universe_world_definition_init (child_level_2_definition);
     child_level_2_definition->world_name = kan_string_intern ("world_level_2");
     BUILD_WORLD_DEFINITION (child_level_2_definition, &_2u)
@@ -713,15 +693,11 @@ KAN_TEST_CASE (migration)
     definition.world_name = kan_string_intern ("root_world");
     definition.scheduler_name = kan_string_intern ("migration_scheduler");
 
-    kan_dynamic_array_set_capacity (&definition.pipelines, 1u);
     struct kan_universe_world_pipeline_definition_t *update_pipeline =
-        kan_dynamic_array_add_last (&definition.pipelines);
-
+        kan_dynamic_array_add_last_x2m1 (&definition.pipelines);
     kan_universe_world_pipeline_definition_init (update_pipeline);
     update_pipeline->name = kan_string_intern ("update");
-
-    kan_dynamic_array_set_capacity (&update_pipeline->mutators, 1u);
-    *(kan_interned_string_t *) kan_dynamic_array_add_last (&update_pipeline->mutators) =
+    *(kan_interned_string_t *) kan_dynamic_array_add_last_x2m1 (&update_pipeline->mutators) =
         kan_string_intern ("migration_mutator");
 
     kan_universe_deploy_root (universe, &definition);

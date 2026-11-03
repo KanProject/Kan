@@ -1819,15 +1819,7 @@ static struct world_t *world_create (struct universe_t *universe, struct world_t
     struct world_t *world = kan_allocate_batched (universe->worlds_allocation_group, sizeof (struct world_t));
     if (parent)
     {
-        void *spot = kan_dynamic_array_add_last (&parent->children);
-        if (!spot)
-        {
-            kan_dynamic_array_set_capacity (&parent->children, KAN_MAX (1u, parent->children.capacity * 2u));
-            spot = kan_dynamic_array_add_last (&parent->children);
-            KAN_ASSERT (spot)
-        }
-
-        *(struct world_t **) spot = world;
+        *(struct world_t **) kan_dynamic_array_add_last_x2m1 (&parent->children) = world;
         world->repository = kan_repository_create_child (parent->repository, name);
     }
     else
@@ -2615,15 +2607,7 @@ static void world_migration_schedulers_mutators_migrate (struct universe_t *univ
                         struct mutator_api_node_t *mutator_node = universe_get_mutator_api (universe, node->mutator);
                         if (mutator_node)
                         {
-                            struct mutator_t *mutator =
-                                (struct mutator_t *) kan_dynamic_array_add_last (&pipeline->mutators);
-                            if (!mutator)
-                            {
-                                kan_dynamic_array_set_capacity (&pipeline->mutators, pipeline->mutators.size * 2u);
-                                mutator = (struct mutator_t *) kan_dynamic_array_add_last (&pipeline->mutators);
-                            }
-
-                            KAN_ASSERT (mutator)
+                            struct mutator_t *mutator = kan_dynamic_array_add_last_x2m16 (&pipeline->mutators);
                             mutator->name = node->mutator;
                             mutator->api = &mutator_node->api;
                             mutator_init (universe, mutator);
@@ -2920,17 +2904,7 @@ kan_universe_world_t kan_universe_get_root_world (kan_universe_t universe)
 void kan_universe_add_environment_tag (kan_universe_t universe, kan_interned_string_t environment_tag)
 {
     struct universe_t *universe_data = KAN_HANDLE_GET (universe);
-    kan_interned_string_t *spot = kan_dynamic_array_add_last (&universe_data->environment_tags);
-
-    if (!spot)
-    {
-        kan_dynamic_array_set_capacity (&universe_data->environment_tags,
-                                        KAN_MAX (1u, universe_data->environment_tags.capacity * 2u));
-        spot = kan_dynamic_array_add_last (&universe_data->environment_tags);
-        KAN_ASSERT (spot)
-    }
-
-    *spot = environment_tag;
+    *(kan_interned_string_t *) kan_dynamic_array_add_last_x2m1 (&universe_data->environment_tags) = environment_tag;
 }
 
 static void fill_world_from_definition (struct universe_t *universe,
@@ -3072,17 +3046,7 @@ static void fill_world_from_definition (struct universe_t *universe,
         for (kan_memory_size_t group_index = 0u; group_index < input->mutator_groups.size; ++group_index)
         {
             kan_interned_string_t group_name = ((kan_interned_string_t *) input->mutator_groups.data)[group_index];
-            kan_interned_string_t *group_name_output =
-                (kan_interned_string_t *) kan_dynamic_array_add_last (&output->used_groups);
-
-            if (!group_name_output)
-            {
-                kan_dynamic_array_set_capacity (&output->used_groups, output->used_groups.size * 2u);
-                group_name_output = (kan_interned_string_t *) kan_dynamic_array_add_last (&output->used_groups);
-            }
-
-            KAN_ASSERT (group_name_output)
-            *group_name_output = group_name;
+            *(kan_interned_string_t *) kan_dynamic_array_add_last_x2m16 (&output->used_groups) = group_name;
             bool group_found = false;
 
             const struct kan_hash_storage_bucket_t *bucket =
@@ -3100,14 +3064,7 @@ static void fill_world_from_definition (struct universe_t *universe,
 
                     if (mutator_node)
                     {
-                        struct mutator_t *mutator = (struct mutator_t *) kan_dynamic_array_add_last (&output->mutators);
-                        if (!mutator)
-                        {
-                            kan_dynamic_array_set_capacity (&output->mutators, output->mutators.size * 2u);
-                            mutator = (struct mutator_t *) kan_dynamic_array_add_last (&output->mutators);
-                        }
-
-                        KAN_ASSERT (mutator)
+                        struct mutator_t *mutator = kan_dynamic_array_add_last_x2m1 (&output->mutators);
                         mutator->name = node->mutator;
                         mutator->api = &mutator_node->api;
                         mutator_init (universe, mutator);

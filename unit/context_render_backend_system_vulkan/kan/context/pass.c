@@ -301,14 +301,8 @@ kan_render_pass_instance_t kan_render_pass_instantiate (kan_render_pass_t pass,
 
         if (command_buffer_index >= command_state->secondary_command_buffers.size)
         {
-            VkCommandBuffer *slot = kan_dynamic_array_add_last (&command_state->secondary_command_buffers);
-            if (!slot)
-            {
-                kan_dynamic_array_set_capacity (&command_state->secondary_command_buffers,
-                                                command_state->secondary_command_buffers.capacity * 2u);
-                slot = kan_dynamic_array_add_last (&command_state->secondary_command_buffers);
-                KAN_ASSERT (slot)
-            }
+            VkCommandBuffer *slot = kan_dynamic_array_add_last_x2mm (&command_state->secondary_command_buffers,
+                                                                     KAN_CONTEXT_RENDER_BACKEND_VULKAN_GCB_ARRAY_SIZE);
 
             VkCommandBufferAllocateInfo allocate_info = {
                 .sType = VK_STRUCTURE_TYPE_COMMAND_BUFFER_ALLOCATE_INFO,

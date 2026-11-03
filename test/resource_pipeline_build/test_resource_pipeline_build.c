@@ -445,13 +445,7 @@ static enum kan_resource_build_rule_result_t sum_resource_raw_build_from_multili
                         return KAN_RESOURCE_BUILD_RULE_FAILURE;
                     }
 
-                    kan_interned_string_t *name_output = kan_dynamic_array_add_last (&output->sources);
-                    if (!name_output)
-                    {
-                        kan_dynamic_array_set_capacity (&output->sources, KAN_MAX (1u, output->sources.size * 2u));
-                        name_output = kan_dynamic_array_add_last (&output->sources);
-                    }
-
+                    kan_interned_string_t *name_output = kan_dynamic_array_add_last_x2m1 (&output->sources);
                     if (!context->produce_third_party_secondary_output (context->interface, output_path.path,
                                                                         name_output))
                     {
@@ -725,9 +719,7 @@ static void initialize_platform_configuration (kan_reflection_registry_t registr
 
         struct kan_resource_platform_configuration_entry_t entry;
         kan_resource_platform_configuration_entry_init (&entry);
-
-        kan_dynamic_array_set_capacity (&entry.required_tags, 1u);
-        *(kan_interned_string_t *) kan_dynamic_array_add_last (&entry.required_tags) =
+        *(kan_interned_string_t *) kan_dynamic_array_add_last_x2m1 (&entry.required_tags) =
             KAN_STATIC_INTERNED_ID_GET (no_such_tag);
 
         entry.layer = KAN_STATIC_INTERNED_ID_GET (additional);
@@ -751,9 +743,7 @@ static void initialize_platform_configuration (kan_reflection_registry_t registr
 
         struct kan_resource_platform_configuration_entry_t entry;
         kan_resource_platform_configuration_entry_init (&entry);
-
-        kan_dynamic_array_set_capacity (&entry.required_tags, 1u);
-        *(kan_interned_string_t *) kan_dynamic_array_add_last (&entry.required_tags) =
+        *(kan_interned_string_t *) kan_dynamic_array_add_last_x2m1 (&entry.required_tags) =
             KAN_STATIC_INTERNED_ID_GET (additional_precision_tag);
 
         entry.layer = KAN_STATIC_INTERNED_ID_GET (additional);
@@ -804,13 +794,7 @@ static void create_default_package_manifest_in_directory (kan_reflection_registr
 
 static void add_common_basic_test_package_to_project (struct kan_resource_project_t *project)
 {
-    struct kan_resource_project_package_t *package = kan_dynamic_array_add_last (&project->packages);
-    if (!package)
-    {
-        kan_dynamic_array_set_capacity (&project->packages, KAN_MAX (1u, project->packages.size * 2u));
-        package = kan_dynamic_array_add_last (&project->packages);
-    }
-
+    struct kan_resource_project_package_t *package = kan_dynamic_array_add_last_x2m1 (&project->packages);
     kan_resource_project_package_init (package);
     package->name = kan_string_intern (TEST_PACKAGE_NAME);
     package->group = KAN_RESOURCE_PACKAGE_GROUP_CORE;
@@ -876,8 +860,7 @@ static void add_common_basic_test_package_to_project (struct kan_resource_projec
 KAN_TEST_CASE (correctness)
 {
     SETUP_TRIVIAL_TEST_ENVIRONMENT;
-    kan_dynamic_array_set_capacity (&project.platform_configuration_tags, 1u);
-    *(kan_interned_string_t *) kan_dynamic_array_add_last (&project.platform_configuration_tags) =
+    *(kan_interned_string_t *) kan_dynamic_array_add_last_x2m1 (&project.platform_configuration_tags) =
         KAN_STATIC_INTERNED_ID_GET (additional_precision_tag);
 
     struct kan_file_system_path_container_t write_path;
@@ -924,9 +907,8 @@ KAN_TEST_CASE (correctness)
 
         struct root_resource_t root;
         root_resource_init (&root);
-
-        kan_dynamic_array_set_capacity (&root.needed_sums, 1u);
-        *(kan_interned_string_t *) kan_dynamic_array_add_last (&root.needed_sums) = KAN_STATIC_INTERNED_ID_GET (test);
+        *(kan_interned_string_t *) kan_dynamic_array_add_last_x2m1 (&root.needed_sums) =
+            KAN_STATIC_INTERNED_ID_GET (test);
 
         save_rd_to (registry, write_path.path, KAN_STATIC_INTERNED_ID_GET (root_resource_t), &root);
         root_resource_shutdown (&root);
@@ -1270,8 +1252,7 @@ KAN_TEST_CASE (references)
 
         struct sum_resource_raw_t raw;
         sum_resource_raw_init (&raw);
-        kan_dynamic_array_set_capacity (&raw.sources, 1u);
-        *(kan_interned_string_t *) kan_dynamic_array_add_last (&raw.sources) = kan_string_intern ("1.txt");
+        *(kan_interned_string_t *) kan_dynamic_array_add_last_x2m1 (&raw.sources) = kan_string_intern ("1.txt");
         save_rd_to (registry, write_path.path, KAN_STATIC_INTERNED_ID_GET (sum_resource_raw_t), &raw);
         sum_resource_raw_shutdown (&raw);
     }
@@ -1282,8 +1263,7 @@ KAN_TEST_CASE (references)
 
         struct sum_resource_raw_t raw;
         sum_resource_raw_init (&raw);
-        kan_dynamic_array_set_capacity (&raw.sources, 1u);
-        *(kan_interned_string_t *) kan_dynamic_array_add_last (&raw.sources) = kan_string_intern ("2.txt");
+        *(kan_interned_string_t *) kan_dynamic_array_add_last_x2m1 (&raw.sources) = kan_string_intern ("2.txt");
         save_rd_to (registry, write_path.path, KAN_STATIC_INTERNED_ID_GET (sum_resource_raw_t), &raw);
         sum_resource_raw_shutdown (&raw);
     }
@@ -1294,9 +1274,8 @@ KAN_TEST_CASE (references)
 
         struct root_resource_t root;
         root_resource_init (&root);
-
-        kan_dynamic_array_set_capacity (&root.needed_sums, 1u);
-        *(kan_interned_string_t *) kan_dynamic_array_add_last (&root.needed_sums) = KAN_STATIC_INTERNED_ID_GET (test_2);
+        *(kan_interned_string_t *) kan_dynamic_array_add_last_x2m1 (&root.needed_sums) =
+            KAN_STATIC_INTERNED_ID_GET (test_2);
 
         save_rd_to (registry, write_path.path, KAN_STATIC_INTERNED_ID_GET (root_resource_t), &root);
         root_resource_shutdown (&root);
@@ -1350,9 +1329,7 @@ KAN_TEST_CASE (secondary)
 
         struct root_resource_t root;
         root_resource_init (&root);
-
-        kan_dynamic_array_set_capacity (&root.needed_secondary_producers, 1u);
-        *(kan_interned_string_t *) kan_dynamic_array_add_last (&root.needed_secondary_producers) =
+        *(kan_interned_string_t *) kan_dynamic_array_add_last_x2m1 (&root.needed_secondary_producers) =
             KAN_STATIC_INTERNED_ID_GET (test);
 
         save_rd_to (registry, write_path.path, KAN_STATIC_INTERNED_ID_GET (root_resource_t), &root);
@@ -1613,13 +1590,7 @@ KAN_TEST_CASE (package_visibility)
     CUSHION_DEFER { kan_resource_project_shutdown (&project); }
     set_base_directories_to_project (&project);
 
-    struct kan_resource_project_package_t *core_package = kan_dynamic_array_add_last (&project.packages);
-    if (!core_package)
-    {
-        kan_dynamic_array_set_capacity (&project.packages, KAN_MAX (1u, project.packages.size * 2u));
-        core_package = kan_dynamic_array_add_last (&project.packages);
-    }
-
+    struct kan_resource_project_package_t *core_package = kan_dynamic_array_add_last_x2m1 (&project.packages);
     kan_resource_project_package_init (core_package);
     core_package->name = kan_string_intern (TEST_CORE_PACKAGE_NAME);
     core_package->group = KAN_RESOURCE_PACKAGE_GROUP_CORE;
@@ -1630,14 +1601,8 @@ KAN_TEST_CASE (package_visibility)
     core_package->directory =
         kan_allocate_general (kan_resource_project_get_allocation_group (), init_path.length + 1u, alignof (char));
     memcpy (core_package->directory, init_path.path, init_path.length + 1u);
-    struct kan_resource_project_package_t *child_package = kan_dynamic_array_add_last (&project.packages);
 
-    if (!child_package)
-    {
-        kan_dynamic_array_set_capacity (&project.packages, KAN_MAX (1u, project.packages.size * 2u));
-        child_package = kan_dynamic_array_add_last (&project.packages);
-    }
-
+    struct kan_resource_project_package_t *child_package = kan_dynamic_array_add_last_x2m1 (&project.packages);
     kan_resource_project_package_init (child_package);
     child_package->name = kan_string_intern (TEST_PLUGIN_PACKAGE_NAME);
     child_package->group = KAN_RESOURCE_PACKAGE_GROUP_PLUGIN;
@@ -1660,9 +1625,7 @@ KAN_TEST_CASE (package_visibility)
     setup.reflected_data = &reflected_data;
     setup.pack_mode = KAN_RESOURCE_BUILD_PACK_MODE_NONE;
     setup.log_verbosity = KAN_LOG_VERBOSE;
-
-    kan_dynamic_array_set_capacity (&setup.plugins, 1u);
-    *(kan_interned_string_t *) kan_dynamic_array_add_last (&setup.plugins) = kan_string_intern (TEST_PLUGIN_NAME);
+    *(kan_interned_string_t *) kan_dynamic_array_add_last_x2m1 (&setup.plugins) = kan_string_intern (TEST_PLUGIN_NAME);
 
     struct kan_file_system_path_container_t write_path;
     kan_file_system_path_container_copy_string (&write_path, TEST_CORE_PACKAGE_RESOURCE_DIRECTORY);
@@ -1679,7 +1642,7 @@ KAN_TEST_CASE (package_visibility)
 
         struct sum_resource_raw_t raw;
         sum_resource_raw_init (&raw);
-        kan_dynamic_array_set_capacity (&raw.sources, 4u);
+        kan_dynamic_array_set_capacity (&raw.sources, 2u);
 
         *(kan_interned_string_t *) kan_dynamic_array_add_last (&raw.sources) = kan_string_intern ("1.txt");
         *(kan_interned_string_t *) kan_dynamic_array_add_last (&raw.sources) = kan_string_intern ("2.txt");
@@ -1694,9 +1657,8 @@ KAN_TEST_CASE (package_visibility)
 
         struct root_resource_t root;
         root_resource_init (&root);
-
-        kan_dynamic_array_set_capacity (&root.needed_sums, 1u);
-        *(kan_interned_string_t *) kan_dynamic_array_add_last (&root.needed_sums) = KAN_STATIC_INTERNED_ID_GET (test);
+        *(kan_interned_string_t *) kan_dynamic_array_add_last_x2m1 (&root.needed_sums) =
+            KAN_STATIC_INTERNED_ID_GET (test);
 
         save_rd_to (registry, write_path.path, KAN_STATIC_INTERNED_ID_GET (root_resource_t), &root);
         root_resource_shutdown (&root);
@@ -1781,9 +1743,8 @@ KAN_TEST_CASE (platform_unsupported_dependency)
 
         struct root_resource_t root;
         root_resource_init (&root);
-
-        kan_dynamic_array_set_capacity (&root.needed_sums, 1u);
-        *(kan_interned_string_t *) kan_dynamic_array_add_last (&root.needed_sums) = KAN_STATIC_INTERNED_ID_GET (test);
+        *(kan_interned_string_t *) kan_dynamic_array_add_last_x2m1 (&root.needed_sums) =
+            KAN_STATIC_INTERNED_ID_GET (test);
 
         save_rd_to (registry, write_path.path, KAN_STATIC_INTERNED_ID_GET (root_resource_t), &root);
         root_resource_shutdown (&root);
@@ -2694,9 +2655,8 @@ KAN_TEST_CASE (secondary_third_party)
 
         struct root_resource_t root;
         root_resource_init (&root);
-
-        kan_dynamic_array_set_capacity (&root.needed_sums, 2u);
-        *(kan_interned_string_t *) kan_dynamic_array_add_last (&root.needed_sums) = kan_string_intern ("multiline.txt");
+        *(kan_interned_string_t *) kan_dynamic_array_add_last_x2m1 (&root.needed_sums) =
+            kan_string_intern ("multiline.txt");
 
         save_rd_to (registry, write_path.path, KAN_STATIC_INTERNED_ID_GET (root_resource_t), &root);
         root_resource_shutdown (&root);

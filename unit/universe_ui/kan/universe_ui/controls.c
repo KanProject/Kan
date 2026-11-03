@@ -3823,15 +3823,7 @@ static void regenerate_line_edit_behavior_text_visuals (struct ui_controls_pre_r
         if (cursor_x != KAN_INT_MAX (kan_instance_offset_t))
         {
             struct kan_ui_draw_command_data_t *command =
-                kan_dynamic_array_add_last (&drawable->additional_draw_commands);
-
-            if (!command)
-            {
-                kan_dynamic_array_set_capacity (&drawable->additional_draw_commands,
-                                                KAN_MAX (1u, drawable->additional_draw_commands.size * 2u));
-                command = kan_dynamic_array_add_last (&drawable->additional_draw_commands);
-            }
-
+                kan_dynamic_array_add_last_x2m1 (&drawable->additional_draw_commands);
             command->ui_mark = behavior->cursor_ui_mark;
             command->animation_start_time_s = ui->animation_global_time_s;
             command->early = false;
@@ -3887,14 +3879,8 @@ static void regenerate_line_edit_behavior_text_visuals (struct ui_controls_pre_r
 
 #define PUSH_SELECTION_DRAW_COMMAND                                                                                    \
     {                                                                                                                  \
-        struct kan_ui_draw_command_data_t *command = kan_dynamic_array_add_last (&drawable->additional_draw_commands); \
-        if (!command)                                                                                                  \
-        {                                                                                                              \
-            kan_dynamic_array_set_capacity (&drawable->additional_draw_commands,                                       \
-                                            KAN_MAX (1u, drawable->additional_draw_commands.size * 2u));               \
-            command = kan_dynamic_array_add_last (&drawable->additional_draw_commands);                                \
-        }                                                                                                              \
-                                                                                                                       \
+        struct kan_ui_draw_command_data_t *command =                                                                   \
+            kan_dynamic_array_add_last_x2m1 (&drawable->additional_draw_commands);                                     \
         command->ui_mark = behavior->selection_ui_mark;                                                                \
         command->animation_start_time_s = ui->animation_global_time_s;                                                 \
         command->early = true;                                                                                         \

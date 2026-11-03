@@ -69,18 +69,6 @@ static inline bool node_array_contains (struct kan_dynamic_array_t *array, struc
     return false;
 }
 
-static inline void node_array_add (struct kan_dynamic_array_t *array, struct system_instance_node_t *node)
-{
-    void *spot = kan_dynamic_array_add_last (array);
-    if (!spot)
-    {
-        kan_dynamic_array_set_capacity (array, array->capacity * 2u);
-        spot = kan_dynamic_array_add_last (array);
-    }
-
-    *((struct system_instance_node_t **) spot) = node;
-}
-
 static struct system_instance_node_t *context_query_system (struct context_t *context,
                                                             kan_interned_string_t system_name)
 {
@@ -240,11 +228,9 @@ bool kan_context_request_system (kan_context_t handle, const char *system_name, 
     node->connection_references_to_others = 0u;
     node->initialization_references_to_me = 0u;
 
-    kan_dynamic_array_init (&node->initialization_references_to_others, KAN_CONTEXT_SYSTEM_CONNECTIONS_INITIAL_COUNT,
-                            sizeof (void *), alignof (void *), context->group);
-
-    kan_dynamic_array_init (&node->connection_references_to_me, KAN_CONTEXT_SYSTEM_CONNECTIONS_INITIAL_COUNT,
-                            sizeof (void *), alignof (void *), context->group);
+    kan_dynamic_array_init (&node->initialization_references_to_others, 0u, sizeof (void *), alignof (void *),
+                            context->group);
+    kan_dynamic_array_init (&node->connection_references_to_me, 0u, sizeof (void *), alignof (void *), context->group);
 
     kan_hash_storage_update_bucket_count_default (&context->systems, KAN_CONTEXT_SYSTEM_INITIAL_BUCKETS);
     kan_hash_storage_add (&context->systems, &node->node);
@@ -325,7 +311,8 @@ kan_context_system_t kan_context_query (kan_context_t handle, const char *system
             struct system_instance_node_t *top = context->operation_stack_top->system;
             if (!node_array_contains (&node->connection_references_to_me, top))
             {
-                node_array_add (&node->connection_references_to_me, top);
+                *(struct system_instance_node_t **) kan_dynamic_array_add_last_x2m16 (
+                    &node->connection_references_to_me) = top;
                 ++top->connection_references_to_others;
             }
         }
@@ -339,7 +326,8 @@ kan_context_system_t kan_context_query (kan_context_t handle, const char *system
             struct system_instance_node_t *top = context->operation_stack_top->system;
             if (!node_array_contains (&top->initialization_references_to_others, node))
             {
-                node_array_add (&top->initialization_references_to_others, node);
+                *(struct system_instance_node_t **) kan_dynamic_array_add_last_x2m16 (
+                    &top->initialization_references_to_others) = node;
                 ++node->initialization_references_to_me;
             }
         }

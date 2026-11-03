@@ -103,7 +103,7 @@ struct render_backend_command_state_t
     ///          therefore we need global lock for command submission.
     struct kan_atomic_int_t command_operation_lock;
 
-    KAN_REFLECTION_DYNAMIC_ARRAY_TYPE (struct mutator_t)
+    KAN_REFLECTION_DYNAMIC_ARRAY_TYPE (VkCommandBuffer)
     struct kan_dynamic_array_t secondary_command_buffers;
 
     kan_instance_size_t secondary_command_buffers_used;

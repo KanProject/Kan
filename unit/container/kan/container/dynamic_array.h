@@ -7,6 +7,7 @@
 #include <kan/api_common/c_header.h>
 #include <kan/api_common/core_types.h>
 #include <kan/api_common/highlight.h>
+#include <kan/api_common/min_max.h>
 #include <kan/memory_profiler/allocation_group.h>
 
 /// \file
@@ -98,6 +99,46 @@ CONTAINER_API void kan_dynamic_array_reset (struct kan_dynamic_array_t *array);
 /// \warning Keep in mind that array knows nothing about item destruction,
 ///          therefore it must be done manually before releasing resources.
 CONTAINER_API void kan_dynamic_array_shutdown (struct kan_dynamic_array_t *array);
+
+/// \brief Helper template for add-last-resize-if-full pattern.
+/// \details "x" stands for size increase factor, "m" stands for minimum element count for capacity set.
+///          For example, x2m1 means that if add last failed, then new capacity will be old capacity multiplied by 2,
+///          but not less than 1 (zero multiplied by 2 is still zero).
+///          This pattern was separated into inline helper due to being very common in cases that cannot precalculate
+///          required capacity prior to adding all the elements.
+static inline void *kan_dynamic_array_add_last_xxmm (struct kan_dynamic_array_t *array,
+                                                     kan_instance_size_t x,
+                                                     kan_instance_size_t m)
+{
+    void *spot = kan_dynamic_array_add_last (array);
+    if (!spot)
+    {
+        kan_dynamic_array_set_capacity (array, KAN_MAX (m, array->size * x));
+        spot = kan_dynamic_array_add_last (array);
+    }
+
+    return spot;
+}
+
+/// \brief `kan_dynamic_array_add_last_xxmm` shorthand for x2 multipliers.
+static inline void *kan_dynamic_array_add_last_x2mm (struct kan_dynamic_array_t *array, kan_instance_size_t m)
+{
+    return kan_dynamic_array_add_last_xxmm (array, 2u, m);
+}
+
+/// \brief `kan_dynamic_array_add_last_xxmm` shorthand with x2 capacity increase and minimum of 1.
+/// \details Useful for arrays that are expected to be very very small or for arrays of relatively big objects.
+static inline void *kan_dynamic_array_add_last_x2m1 (struct kan_dynamic_array_t *array)
+{
+    return kan_dynamic_array_add_last_xxmm (array, 2u, 1u);
+}
+
+/// \brief `kan_dynamic_array_add_last_xxmm` shorthand with x2 capacity increase and minimum of 16.
+/// \details Useful for arrays of small objects like pointers.
+static inline void *kan_dynamic_array_add_last_x2m16 (struct kan_dynamic_array_t *array)
+{
+    return kan_dynamic_array_add_last_xxmm (array, 2u, 16u);
+}
 
 /// \def KAN_DYNAMIC_ARRAY_FOR_EACH
 /// \brief Syntax sugar macro for a little bit more convenient for-each iteration on dynamic arrays.

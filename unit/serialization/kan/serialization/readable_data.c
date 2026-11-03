@@ -165,16 +165,7 @@ static void ensure_statics_initialized (void)
 
 static inline void reader_state_push (struct reader_state_t *reader_state, struct reader_block_state_t block_state)
 {
-    void *spot = kan_dynamic_array_add_last (&reader_state->block_state_stack);
-    if (!spot)
-    {
-        kan_dynamic_array_set_capacity (&reader_state->block_state_stack,
-                                        reader_state->block_state_stack.capacity * 2u);
-        spot = kan_dynamic_array_add_last (&reader_state->block_state_stack);
-    }
-
-    KAN_ASSERT (spot)
-    struct reader_block_state_t *output = (struct reader_block_state_t *) spot;
+    struct reader_block_state_t *output = kan_dynamic_array_add_last_x2m1 (&reader_state->block_state_stack);
     output->type = block_state.type;
 
     switch (block_state.type)
@@ -234,16 +225,7 @@ static inline void reader_state_pop (struct reader_state_t *reader_state)
 
 static inline void writer_state_push (struct writer_state_t *writer_state, struct writer_block_state_t block_state)
 {
-    void *spot = kan_dynamic_array_add_last (&writer_state->block_state_stack);
-    if (!spot)
-    {
-        kan_dynamic_array_set_capacity (&writer_state->block_state_stack,
-                                        writer_state->block_state_stack.capacity * 2u);
-        spot = kan_dynamic_array_add_last (&writer_state->block_state_stack);
-    }
-
-    KAN_ASSERT (spot)
-    struct writer_block_state_t *output = (struct writer_block_state_t *) spot;
+    struct writer_block_state_t *output = kan_dynamic_array_add_last_x2m1 (&writer_state->block_state_stack);
     output->type = block_state.type;
 
     switch (block_state.type)
@@ -2001,15 +1983,7 @@ static inline bool read_array_appender (struct reader_state_t *reader_state,
     {
         struct kan_dynamic_array_t *dynamic_array =
             (struct kan_dynamic_array_t *) (((uint8_t *) top_state->struct_state.instance) + absolute_offset);
-
-        real_spot = kan_dynamic_array_add_last (dynamic_array);
-        if (!real_spot)
-        {
-            kan_dynamic_array_set_capacity (dynamic_array, KAN_MAX (1u, dynamic_array->capacity * 2u));
-            real_spot = kan_dynamic_array_add_last (dynamic_array);
-        }
-
-        KAN_ASSERT (real_spot)
+        real_spot = kan_dynamic_array_add_last_x2m1 (dynamic_array);
         break;
     }
 

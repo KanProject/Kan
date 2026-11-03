@@ -81,7 +81,7 @@ static void visit_to_generate_update_sequence (struct update_system_t *system,
     if (!request->proxy)
     {
         struct update_callable_t *callable = kan_dynamic_array_add_last (&system->update_sequence);
-        KAN_ASSERT (callable);
+        KAN_ASSERT (callable)
 
         *callable = (struct update_callable_t) {
             .system = request->system,
@@ -281,15 +281,7 @@ void kan_update_system_connect_on_run (kan_context_system_t update_system,
                                     alignof (kan_context_system_t), system->group);
         }
 
-        kan_context_system_t *spot = kan_dynamic_array_add_last (&other_request->dependencies);
-        if (!spot)
-        {
-            kan_dynamic_array_set_capacity (&other_request->dependencies,
-                                            KAN_MAX (1u, other_request->dependencies.capacity * 2u));
-            spot = kan_dynamic_array_add_last (&other_request->dependencies);
-        }
-
-        *spot = other_system;
+        *(kan_context_system_t *) kan_dynamic_array_add_last_x2m1 (&other_request->dependencies) = other_system;
     }
 
     request->added = false;

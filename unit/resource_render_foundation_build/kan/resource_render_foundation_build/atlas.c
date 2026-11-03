@@ -415,8 +415,7 @@ static enum kan_resource_build_rule_result_t atlas_build (struct kan_resource_bu
         struct atlas_image_node_t *image_node = (struct atlas_image_node_t *) build_context.images.items.first;
         while (image_node)
         {
-            void *spot = kan_dynamic_array_add_last (&build_context.sorted_images);
-            *(struct atlas_image_node_t **) spot = image_node;
+            *(struct atlas_image_node_t **) kan_dynamic_array_add_last (&build_context.sorted_images) = image_node;
             image_node = (struct atlas_image_node_t *) image_node->node.list_node.next;
         }
 

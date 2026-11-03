@@ -187,8 +187,7 @@ static void initialize_platform_configuration (kan_reflection_registry_t registr
     kan_resource_platform_configuration_setup_init (&setup);
     CUSHION_DEFER { kan_resource_platform_configuration_setup_shutdown (&setup); }
 
-    kan_dynamic_array_set_capacity (&setup.layers, 1u);
-    *(kan_interned_string_t *) kan_dynamic_array_add_last (&setup.layers) = KAN_STATIC_INTERNED_ID_GET (base);
+    *(kan_interned_string_t *) kan_dynamic_array_add_last_x2m1 (&setup.layers) = KAN_STATIC_INTERNED_ID_GET (base);
     save_rd (path.path, &setup, KAN_STATIC_INTERNED_ID_GET (kan_resource_platform_configuration_setup_t), registry);
 }
 
@@ -224,8 +223,7 @@ static void setup_default_raw_resources (kan_reflection_registry_t registry)
 
     kan_file_system_make_directory (RAW_DIRECTORY "/opt_one");
     manifest.level = KAN_RESOURCE_PACKAGE_LEVEL_OPTIONAL;
-    kan_dynamic_array_set_capacity (&manifest.trigger_tags, 1u);
-    *(kan_interned_string_t *) kan_dynamic_array_add_last (&manifest.trigger_tags) = TEST_TRIGGER_TAG_ONE;
+    *(kan_interned_string_t *) kan_dynamic_array_add_last_x2m1 (&manifest.trigger_tags) = TEST_TRIGGER_TAG_ONE;
     save_rd (RAW_DIRECTORY "/opt_one/" KAN_RESOURCE_PACKAGE_RAW_FILE_NAME, &manifest,
              KAN_STATIC_INTERNED_ID_GET (kan_resource_package_t), registry);
     save_rd (RAW_DIRECTORY "/opt_one/three.rd", &resource_three, KAN_STATIC_INTERNED_ID_GET (first_resource_type_t),
@@ -285,12 +283,8 @@ static kan_context_t setup_context (enum setup_context_flags_t flags)
 
     if (flags & SETUP_CONTEXT_MOUNT_DEPLOY)
     {
-        kan_dynamic_array_set_capacity (&virtual_file_system_config.mount_real, 1u);
-
         struct kan_virtual_file_system_config_mount_real_t *workspace =
-            kan_dynamic_array_add_last (&virtual_file_system_config.mount_real);
-
-        KAN_ASSERT (workspace)
+            kan_dynamic_array_add_last_x2m1 (&virtual_file_system_config.mount_real);
         workspace->mount_path = kan_string_intern (RESOURCE_MOUNT_PATH);
         kan_file_system_path_container_append (&path_container, KAN_RESOURCE_PROJECT_WORKSPACE_DEPLOY_DIRECTORY);
         workspace->real_path = kan_string_intern (path_container.path);
@@ -416,20 +410,17 @@ static void run_test_loop (kan_context_t context,
                                               KAN_STATIC_INTERNED_ID_GET (kan_resource_provider_configuration_t)));
     kan_reflection_patch_builder_destroy (patch_builder);
 
-    kan_dynamic_array_set_capacity (&definition.configuration, 1u);
-    struct kan_universe_world_configuration_t *configuration = kan_dynamic_array_add_last (&definition.configuration);
+    struct kan_universe_world_configuration_t *configuration =
+        kan_dynamic_array_add_last_x2m1 (&definition.configuration);
     kan_universe_world_configuration_init (configuration);
     configuration->name = kan_string_intern (KAN_RESOURCE_PROVIDER_CONFIGURATION);
-    kan_dynamic_array_set_capacity (&configuration->layers, 1u);
 
-    struct kan_universe_world_configuration_layer_t *variant = kan_dynamic_array_add_last (&configuration->layers);
+    struct kan_universe_world_configuration_layer_t *variant = kan_dynamic_array_add_last_x2m1 (&configuration->layers);
     kan_universe_world_configuration_layer_init (variant);
     variant->data = resource_provider_configuration_patch;
 
-    kan_dynamic_array_set_capacity (&definition.pipelines, 1u);
     struct kan_universe_world_pipeline_definition_t *update_pipeline =
-        kan_dynamic_array_add_last (&definition.pipelines);
-
+        kan_dynamic_array_add_last_x2m1 (&definition.pipelines);
     kan_universe_world_pipeline_definition_init (update_pipeline);
     update_pipeline->name = kan_string_intern (KAN_UNIVERSE_TRIVIAL_SCHEDULER_PIPELINE_NAME);
 
@@ -437,10 +428,8 @@ static void run_test_loop (kan_context_t context,
     update_pipeline->mutators.size = mutator_names_count;
     memcpy (update_pipeline->mutators.data, mutator_names, sizeof (kan_interned_string_t) * mutator_names_count);
 
-    kan_dynamic_array_set_capacity (&update_pipeline->mutator_groups, 1u);
-    *(kan_interned_string_t *) kan_dynamic_array_add_last (&update_pipeline->mutator_groups) =
+    *(kan_interned_string_t *) kan_dynamic_array_add_last_x2m1 (&update_pipeline->mutator_groups) =
         kan_string_intern (KAN_RESOURCE_PROVIDER_MUTATOR_GROUP);
-
     kan_universe_deploy_root (universe, &definition);
     kan_universe_world_definition_shutdown (&definition);
 

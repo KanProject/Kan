@@ -153,13 +153,8 @@ static bool krita_atlas_build_pass (struct kan_resource_build_rule_context_t *co
                         break;
                     }
 
-                    struct kan_resource_atlas_entry_header_t *entry = kan_dynamic_array_add_last (&output->entries);
-                    if (!entry)
-                    {
-                        kan_dynamic_array_set_capacity (&output->entries, output->entries.size * 2u);
-                        entry = kan_dynamic_array_add_last (&output->entries);
-                    }
-
+                    struct kan_resource_atlas_entry_header_t *entry =
+                        kan_dynamic_array_add_last_x2m1 (&output->entries);
                     kan_allocation_group_stack_push (output->entries.allocation_group);
                     kan_resource_atlas_entry_header_init (entry);
                     kan_allocation_group_stack_pop ();
@@ -189,15 +184,7 @@ static bool krita_atlas_build_pass (struct kan_resource_build_rule_context_t *co
 
                         found = true;
                         struct kan_resource_atlas_entry_replacement_header_t *replacement =
-                            kan_dynamic_array_add_last (&entry->replacements);
-
-                        if (!replacement)
-                        {
-                            kan_dynamic_array_set_capacity (&entry->replacements,
-                                                            KAN_MAX (1u, entry->replacements.size * 2u));
-                            replacement = kan_dynamic_array_add_last (&entry->replacements);
-                        }
-
+                            kan_dynamic_array_add_last_x2m1 (&entry->replacements);
                         replacement->for_locale = image->locale;
                         replacement->image = krita_entry_to_atlas_image (source, image, header->scale_factor);
                     }

@@ -1366,13 +1366,7 @@ static bool apply_variants_array (struct kan_resource_build_rule_context_t *cont
 
         if (!output_variant)
         {
-            output_variant = kan_dynamic_array_add_last (&output->variants);
-            if (!output_variant)
-            {
-                kan_dynamic_array_set_capacity (&output->variants, KAN_MAX (1u, output->variants.capacity * 2u));
-                output_variant = kan_dynamic_array_add_last (&output->variants);
-            }
-
+            output_variant = kan_dynamic_array_add_last_x2m1 (&output->variants);
             kan_allocation_group_stack_push (output->variants.allocation_group);
             kan_resource_material_variant_init (output_variant);
             kan_allocation_group_stack_pop ();

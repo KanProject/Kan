@@ -1429,13 +1429,8 @@ static inline void shape_append_to_sequence (struct shape_context_t *context,
         return;
     }
 
-    struct kan_text_shaped_glyph_instance_data_t *shaped = kan_dynamic_array_add_last (&context->output->glyphs);
-    if (!shaped)
-    {
-        kan_dynamic_array_set_capacity (&context->output->glyphs, context->output->glyphs.size * 2u);
-        shaped = kan_dynamic_array_add_last (&context->output->glyphs);
-    }
-
+    struct kan_text_shaped_glyph_instance_data_t *shaped =
+        kan_dynamic_array_add_last_x2mm (&context->output->glyphs, KAN_TEXT_FT_HB_FONT_SHAPED_GLYPHS_INITIAL);
     shaped->mark = context->mark;
     const bool new_cluster = context->last_read_cluster != (kan_instance_size_t) glyph_info->cluster;
 
@@ -1487,15 +1482,8 @@ static inline void shape_append_to_sequence (struct shape_context_t *context,
 
     if (!shape_extract_render_data_for_glyph_concurrently (context, glyph_index, shaped))
     {
-        struct shape_render_delayed_reminder_t *render_delayed = kan_dynamic_array_add_last (&context->render_delayed);
-        if (!render_delayed)
-        {
-            kan_dynamic_array_set_capacity (
-                &context->render_delayed,
-                KAN_MAX (context->render_delayed.size * 2u, KAN_TEXT_FT_HB_FONT_SHAPE_DELAYED_RENDER_BASE));
-            render_delayed = kan_dynamic_array_add_last (&context->render_delayed);
-        }
-
+        struct shape_render_delayed_reminder_t *render_delayed =
+            kan_dynamic_array_add_last_x2mm (&context->render_delayed, KAN_TEXT_FT_HB_FONT_SHAPE_DELAYED_RENDER_BASE);
         render_delayed->font_glyph_index = glyph_index;
         render_delayed->shaped_glyph_index = context->output->glyphs.size - 1u;
     }
@@ -1512,14 +1500,8 @@ static inline void shape_append_to_sequence (struct shape_context_t *context,
 
         if (new_cluster)
         {
-            cluster = kan_dynamic_array_add_last (&last_edition->clusters);
-            if (!cluster)
-            {
-                kan_dynamic_array_set_capacity (
-                    &last_edition->clusters,
-                    KAN_MAX (KAN_TEXT_FT_HB_FONT_SHAPED_EDITION_CLUSTERS_MIN, last_edition->clusters.size * 2u));
-                cluster = kan_dynamic_array_add_last (&last_edition->clusters);
-            }
+            cluster = kan_dynamic_array_add_last_x2mm (&last_edition->clusters,
+                                                       KAN_TEXT_FT_HB_FONT_SHAPED_EDITION_CLUSTERS_MIN);
 
             switch (context->request->orientation)
             {
@@ -1824,13 +1806,8 @@ static void shape_text_node_utf8 (struct shape_context_t *context, struct text_n
                 break;
             }
 
-            struct line_break_t *item = kan_dynamic_array_add_last (&context->line_breaks);
-            if (!item)
-            {
-                kan_dynamic_array_set_capacity (&context->line_breaks, context->line_breaks.size * 2u);
-                item = kan_dynamic_array_add_last (&context->line_breaks);
-            }
-
+            struct line_break_t *item =
+                kan_dynamic_array_add_last_x2mm (&context->line_breaks, KAN_TEXT_FT_HB_FONT_SHAPE_LINE_BREAKS_INITIAL);
             item->cluster = cluster;
             item->hard = hard_break;
         }
@@ -1865,13 +1842,7 @@ static void shape_text_node_utf8 (struct shape_context_t *context, struct text_n
 
     struct shape_sequence_t *last_sequence = NULL;
 #define NEW_SEQUENCE                                                                                                   \
-    last_sequence = kan_dynamic_array_add_last (&context->sequences);                                                  \
-    if (!last_sequence)                                                                                                \
-    {                                                                                                                  \
-        kan_dynamic_array_set_capacity (&context->sequences, context->sequences.size * 2u);                            \
-        last_sequence = kan_dynamic_array_add_last (&context->sequences);                                              \
-    }                                                                                                                  \
-                                                                                                                       \
+    last_sequence = kan_dynamic_array_add_last_x2m1 (&context->sequences);                                             \
     last_sequence->first_glyph_index = context->output->glyphs.size;                                                   \
     last_sequence->first_icon_index = context->output->icons.size;                                                     \
     last_sequence->length_26_6 = 0;                                                                                    \
@@ -2136,13 +2107,7 @@ static void shape_text_node_icon (struct shape_context_t *context, struct text_n
     if (!last_sequence ||
         (context->request->allow_breaks && last_sequence->length_26_6 + length_26_6 > context->primary_axis_limit_26_6))
     {
-        last_sequence = kan_dynamic_array_add_last (&context->sequences);
-        if (!last_sequence)
-        {
-            kan_dynamic_array_set_capacity (&context->sequences, context->sequences.size * 2u);
-            last_sequence = kan_dynamic_array_add_last (&context->sequences);
-        }
-
+        last_sequence = kan_dynamic_array_add_last_x2m1 (&context->sequences);
         last_sequence->first_glyph_index = context->output->glyphs.size;
         last_sequence->first_icon_index = context->output->icons.size;
         last_sequence->length_26_6 = 0;
@@ -2177,14 +2142,8 @@ static void shape_text_node_icon (struct shape_context_t *context, struct text_n
         last_sequence->biggest_descender_26_6 = font_extents.descender;
     }
 
-    struct kan_text_shaped_icon_instance_data_t *shaped = kan_dynamic_array_add_last (&context->output->icons);
-    if (!shaped)
-    {
-        kan_dynamic_array_set_capacity (
-            &context->output->icons, KAN_MAX (context->output->icons.size * 2u, KAN_TEXT_FT_HB_FONT_SHAPED_ICONS_MIN));
-        shaped = kan_dynamic_array_add_last (&context->output->icons);
-    }
-
+    struct kan_text_shaped_icon_instance_data_t *shaped =
+        kan_dynamic_array_add_last_x2mm (&context->output->icons, KAN_TEXT_FT_HB_FONT_SHAPED_ICONS_MIN);
     shaped->icon_index = node->icon.icon_index;
     shaped->mark = context->mark;
     ++context->last_read_index;

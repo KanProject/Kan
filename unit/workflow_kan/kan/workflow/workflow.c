@@ -468,32 +468,6 @@ static bool graph_builder_verify_intermediate (struct graph_builder_t *builder,
 }
 #endif
 
-static inline void add_to_interned_string_array (struct kan_dynamic_array_t *array, kan_interned_string_t string)
-{
-    void *spot = kan_dynamic_array_add_last (array);
-    if (!spot)
-    {
-        kan_dynamic_array_set_capacity (array, array->capacity * 2u);
-        spot = kan_dynamic_array_add_last (array);
-    }
-
-    KAN_ASSERT (spot)
-    *(kan_interned_string_t *) spot = string;
-}
-
-static inline void add_to_id_array (struct kan_dynamic_array_t *array, kan_instance_size_t id)
-{
-    void *spot = kan_dynamic_array_add_last (array);
-    if (!spot)
-    {
-        kan_dynamic_array_set_capacity (array, array->capacity * 2u);
-        spot = kan_dynamic_array_add_last (array);
-    }
-
-    KAN_ASSERT (spot)
-    *(kan_instance_size_t *) spot = id;
-}
-
 static inline void remove_from_id_array (struct kan_dynamic_array_t *array, kan_instance_size_t id)
 {
     for (kan_instance_size_t index = 0u; index < array->size; ++index)
@@ -626,7 +600,8 @@ bool kan_workflow_graph_builder_register_checkpoint_dependency (kan_workflow_gra
         return false;
     }
 
-    add_to_interned_string_array (&dependency_node->dependency_of, interned_dependant_checkpoint);
+    *(kan_interned_string_t *) kan_dynamic_array_add_last_x2m1 (&dependency_node->dependency_of) =
+        interned_dependant_checkpoint;
     return true;
 }
 
@@ -720,8 +695,10 @@ kan_workflow_graph_t kan_workflow_graph_builder_finalize (kan_workflow_graph_bui
             KAN_ASSERT (found_node)
             ++found_node->intermediate_references_count;
 
-            add_to_id_array (&found_node->intermediate_outcomes, node->intermediate_node_id);
-            add_to_id_array (&node->intermediate_incomes, found_node->intermediate_node_id);
+            *(kan_instance_size_t *) kan_dynamic_array_add_last_x2m1 (&found_node->intermediate_outcomes) =
+                node->intermediate_node_id;
+            *(kan_instance_size_t *) kan_dynamic_array_add_last_x2m1 (&node->intermediate_incomes) =
+                found_node->intermediate_node_id;
         }
 
         for (kan_memory_size_t index = 0u; index < node->dependency_of.size; ++index)
@@ -732,8 +709,10 @@ kan_workflow_graph_t kan_workflow_graph_builder_finalize (kan_workflow_graph_bui
             KAN_ASSERT (found_node)
             ++found_node->intermediate_references_count;
 
-            add_to_id_array (&node->intermediate_outcomes, found_node->intermediate_node_id);
-            add_to_id_array (&found_node->intermediate_incomes, node->intermediate_node_id);
+            *(kan_instance_size_t *) kan_dynamic_array_add_last_x2m1 (&node->intermediate_outcomes) =
+                found_node->intermediate_node_id;
+            *(kan_instance_size_t *) kan_dynamic_array_add_last_x2m1 (&found_node->intermediate_incomes) =
+                node->intermediate_node_id;
         }
 
         node = (struct building_graph_node_t *) node->node.list_node.next;
@@ -775,8 +754,10 @@ kan_workflow_graph_t kan_workflow_graph_builder_finalize (kan_workflow_graph_bui
                     const kan_instance_size_t outcome_id =
                         ((kan_instance_size_t *) node->intermediate_outcomes.data)[outcome_index];
                     struct building_graph_node_t *outcome = id_to_node[outcome_id];
-                    add_to_id_array (&outcome->intermediate_incomes, income_id);
-                    add_to_id_array (&income->intermediate_outcomes, outcome_id);
+                    *(kan_instance_size_t *) kan_dynamic_array_add_last_x2m1 (&outcome->intermediate_incomes) =
+                        income_id;
+                    *(kan_instance_size_t *) kan_dynamic_array_add_last_x2m1 (&income->intermediate_outcomes) =
+                        outcome_id;
                 }
             }
 
@@ -952,29 +933,40 @@ void kan_workflow_graph_node_register_access (kan_workflow_graph_node_t node,
     switch (access_class)
     {
     case KAN_WORKFLOW_RESOURCE_ACCESS_CLASS_POPULATION:
-        add_to_interned_string_array (&node_data->resource_access_population, kan_string_intern (resource_name));
-        break;
+    {
+        kan_interned_string_t string = kan_string_intern (resource_name);
+        *(kan_interned_string_t *) kan_dynamic_array_add_last_x2m1 (&node_data->resource_access_population) = string;
+    }
+    break;
 
     case KAN_WORKFLOW_RESOURCE_ACCESS_CLASS_VIEW:
-        add_to_interned_string_array (&node_data->resource_access_view, kan_string_intern (resource_name));
-        break;
+    {
+        kan_interned_string_t string = kan_string_intern (resource_name);
+        *(kan_interned_string_t *) kan_dynamic_array_add_last_x2m1 (&node_data->resource_access_view) = string;
+    }
+    break;
 
     case KAN_WORKFLOW_RESOURCE_ACCESS_CLASS_MODIFICATION:
-        add_to_interned_string_array (&node_data->resource_access_modification, kan_string_intern (resource_name));
-        break;
+    {
+        kan_interned_string_t string = kan_string_intern (resource_name);
+        *(kan_interned_string_t *) kan_dynamic_array_add_last_x2m1 (&node_data->resource_access_modification) = string;
+    }
+    break;
     }
 }
 
 void kan_workflow_graph_node_depend_on (kan_workflow_graph_node_t node, const char *name)
 {
     struct building_graph_node_t *node_data = KAN_HANDLE_GET (node);
-    add_to_interned_string_array (&node_data->depends_on, kan_string_intern (name));
+    kan_interned_string_t string = kan_string_intern (name);
+    *(kan_interned_string_t *) kan_dynamic_array_add_last_x2m1 (&node_data->depends_on) = string;
 }
 
 void kan_workflow_graph_node_make_dependency_of (kan_workflow_graph_node_t node, const char *name)
 {
     struct building_graph_node_t *node_data = KAN_HANDLE_GET (node);
-    add_to_interned_string_array (&node_data->dependency_of, kan_string_intern (name));
+    kan_interned_string_t string = kan_string_intern (name);
+    *(kan_interned_string_t *) kan_dynamic_array_add_last_x2m1 (&node_data->dependency_of) = string;
 }
 
 bool kan_workflow_graph_node_submit (kan_workflow_graph_node_t node)

@@ -1032,15 +1032,7 @@ static enum kan_resource_build_result_t load_platform_configuration_entries_recu
                 }
 
                 struct transient_platform_configuration_entry_t *spot =
-                    kan_dynamic_array_add_last (&found_layer->entries);
-
-                if (!spot)
-                {
-                    kan_dynamic_array_set_capacity (&found_layer->entries, found_layer->entries.size * 2u);
-                    spot = kan_dynamic_array_add_last (&found_layer->entries);
-                    KAN_ASSERT (spot)
-                }
-
+                    kan_dynamic_array_add_last_x2m16 (&found_layer->entries);
                 spot->data = entry.data;
                 // Otherwise entry shutdown will destroy owned patch.
                 entry.data = KAN_HANDLE_SET_INVALID (kan_reflection_patch_t);
@@ -1141,8 +1133,7 @@ static enum kan_resource_build_result_t load_platform_configuration (struct buil
         KAN_ASSERT (layer)
 
         layer->name = name;
-        kan_dynamic_array_init (&layer->entries, KAN_RESOURCE_PIPELINE_BUILD_TPC_ENTRIES_PER_LAYER,
-                                sizeof (struct transient_platform_configuration_entry_t),
+        kan_dynamic_array_init (&layer->entries, 0u, sizeof (struct transient_platform_configuration_entry_t),
                                 alignof (struct transient_platform_configuration_entry_t),
                                 kan_resource_platform_configuration_get_allocation_group ());
     }
@@ -5387,15 +5378,9 @@ static void add_entry_to_build_log (struct build_state_t *state,
     case RESOURCE_STATUS_OUT_OF_SCOPE:
         if (entry->initial_log_entry)
         {
-            struct kan_resource_log_entry_t *log_entry = kan_dynamic_array_add_last (&new_log->entries);
-            if (!log_entry)
-            {
-                kan_dynamic_array_set_capacity (&new_log->entries, new_log->entries.size * 2u);
-                log_entry = kan_dynamic_array_add_last (&new_log->entries);
-                KAN_ASSERT (entry)
-            }
-
-            kan_resource_log_entry_init_copy (log_entry, entry->initial_log_entry);
+            kan_resource_log_entry_init_copy (
+                kan_dynamic_array_add_last_x2mm (&new_log->entries, KAN_RESOURCE_PIPELINE_BUILD_LOG_ENTRIES_CAPACITY),
+                entry->initial_log_entry);
         }
 
         return;
@@ -5409,15 +5394,10 @@ static void add_entry_to_build_log (struct build_state_t *state,
 
     if (entry->header.passed_build_routine_mark)
     {
-        struct kan_resource_log_entry_t *log_entry = kan_dynamic_array_add_last (&new_log->entries);
-        if (!log_entry)
-        {
-            kan_dynamic_array_set_capacity (&new_log->entries, new_log->entries.size * 2u);
-            log_entry = kan_dynamic_array_add_last (&new_log->entries);
-            KAN_ASSERT (entry)
-        }
-
+        struct kan_resource_log_entry_t *log_entry =
+            kan_dynamic_array_add_last_x2mm (&new_log->entries, KAN_RESOURCE_PIPELINE_BUILD_LOG_ENTRIES_CAPACITY);
         kan_resource_log_entry_init (log_entry);
+
         log_entry->package = entry->package->name;
         log_entry->type = entry->type ? entry->type->name : NULL;
         log_entry->name = entry->name;
@@ -5502,14 +5482,8 @@ static void add_entry_to_build_log (struct build_state_t *state,
     }
     else
     {
-        struct kan_resource_log_entry_t *log_entry = kan_dynamic_array_add_last (&new_log->entries);
-        if (!log_entry)
-        {
-            kan_dynamic_array_set_capacity (&new_log->entries, new_log->entries.size * 2u);
-            log_entry = kan_dynamic_array_add_last (&new_log->entries);
-            KAN_ASSERT (entry)
-        }
-
+        struct kan_resource_log_entry_t *log_entry =
+            kan_dynamic_array_add_last_x2mm (&new_log->entries, KAN_RESOURCE_PIPELINE_BUILD_LOG_ENTRIES_CAPACITY);
         KAN_ASSERT (entry->initial_log_entry)
         kan_resource_log_entry_init_copy (log_entry, entry->initial_log_entry);
         log_entry->version = entry->header.available_version;
@@ -5772,14 +5746,7 @@ static void execute_pack_for_package (kan_memory_size_t user_data)
         {
             if (entry->package == package && entry->header.deployment_mark)
             {
-                struct resource_entry_t **spot = kan_dynamic_array_add_last (&entries_to_pack);
-                if (!spot)
-                {
-                    kan_dynamic_array_set_capacity (&entries_to_pack, entries_to_pack.size * 2u);
-                    spot = kan_dynamic_array_add_last (&entries_to_pack);
-                }
-
-                *spot = entry;
+                *(struct resource_entry_t **) kan_dynamic_array_add_last_x2m1 (&entries_to_pack) = entry;
                 any_added = true;
             }
 
@@ -5997,14 +5964,7 @@ static void execute_pack_for_package (kan_memory_size_t user_data)
                                                 KAN_RESOURCE_PIPELINE_BUILD_PACK_INDEX_ITEM_CAPACITY);
             }
 
-            struct kan_resource_index_item_t *item = kan_dynamic_array_add_last (&last_addition_container->items);
-            if (!item)
-            {
-                kan_dynamic_array_set_capacity (&last_addition_container->items,
-                                                last_addition_container->items.size * 2u);
-                item = kan_dynamic_array_add_last (&last_addition_container->items);
-            }
-
+            struct kan_resource_index_item_t *item = kan_dynamic_array_add_last_x2m1 (&last_addition_container->items);
             kan_resource_index_item_init (item);
             item->name = entry->name;
 
@@ -6014,15 +5974,8 @@ static void execute_pack_for_package (kan_memory_size_t user_data)
         }
         else
         {
-            struct kan_resource_index_item_t *item = kan_dynamic_array_add_last (&resource_index.third_party_items);
-            if (!item)
-            {
-                kan_dynamic_array_set_capacity (&resource_index.third_party_items,
-                                                KAN_MAX (KAN_RESOURCE_PIPELINE_BUILD_PACK_INDEX_TPI_CAPACITY,
-                                                         resource_index.third_party_items.size * 2u));
-                item = kan_dynamic_array_add_last (&resource_index.third_party_items);
-            }
-
+            struct kan_resource_index_item_t *item =
+                kan_dynamic_array_add_last_x2m1 (&resource_index.third_party_items);
             kan_resource_index_item_init (item);
             item->name = entry->name;
 

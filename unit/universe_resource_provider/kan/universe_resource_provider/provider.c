@@ -3016,14 +3016,8 @@ void kan_resource_provider_singleton_add_tag (struct kan_resource_provider_singl
         }
     }
 
-    kan_interned_string_t *spot = kan_dynamic_array_add_last (&instance->tags);
-    if (!spot)
-    {
-        kan_dynamic_array_set_capacity (&instance->tags, instance->tags.capacity * 2u);
-        spot = kan_dynamic_array_add_last (&instance->tags);
-    }
-
-    *spot = tag;
+    *(kan_interned_string_t *) kan_dynamic_array_add_last_x2mm (&instance->tags,
+                                                                KAN_UNIVERSE_RESOURCE_PROVIDER_TAGS_CAPACITY) = tag;
     instance->tags_dirty = true;
 }
 

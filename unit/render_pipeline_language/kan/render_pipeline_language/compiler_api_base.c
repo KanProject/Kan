@@ -519,15 +519,8 @@ bool kan_rpl_compiler_context_use_module (kan_rpl_compiler_context_t compiler_co
         }
     }
 
-    const struct kan_rpl_intermediate_t **spot = kan_dynamic_array_add_last (&instance->modules);
-    if (!spot)
-    {
-        kan_dynamic_array_set_capacity (&instance->modules, KAN_MAX (1u, instance->modules.size * 2u));
-        spot = kan_dynamic_array_add_last (&instance->modules);
-        KAN_ASSERT (spot)
-    }
-
-    *spot = intermediate_reference;
+    *(const struct kan_rpl_intermediate_t **) kan_dynamic_array_add_last_x2m1 (&instance->modules) =
+        intermediate_reference;
     kan_dynamic_array_set_capacity (&instance->option_values,
                                     instance->option_values.size + intermediate_reference->options.size);
 

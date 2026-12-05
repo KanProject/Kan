@@ -43,9 +43,7 @@ void kan_resource_krita_atlas_init (struct kan_resource_krita_atlas_t *instance)
 {
     instance->page_width = 2048u;
     instance->page_height = 2048u;
-
-    instance->border_size = 1u;
-    instance->border = kan_make_color_linear (0.0f, 0.0f, 0.0f, 0.0f);
+    instance->padding_size = 1u;
 
     kan_dynamic_array_init (&instance->sources, 0u, sizeof (struct kan_resource_krita_atlas_source_t),
                             alignof (struct kan_resource_krita_atlas_source_t), kan_allocation_group_stack_get ());
@@ -215,8 +213,7 @@ static enum kan_resource_build_rule_result_t krita_atlas_build (struct kan_resou
 
     output->page_width = input->page_width;
     output->page_height = input->page_height;
-    output->border_size = input->border_size;
-    output->border = input->border;
+    output->padding_size = input->padding_size;
     kan_dynamic_array_set_capacity (&output->entries, KAN_RESOURCE_KRITA_ATLAS_CAPACITY);
 
     if (!krita_atlas_build_pass (context, KRITA_ATLAS_BUILD_PASS_BASE) ||

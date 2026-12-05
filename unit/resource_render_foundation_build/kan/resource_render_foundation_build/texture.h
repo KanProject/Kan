@@ -51,6 +51,9 @@ enum kan_resource_texture_mip_generation_t
 
     /// \brief Selects max value separately for each channel of input data.
     KAN_RESOURCE_TEXTURE_MIP_GENERATION_MAX,
+    
+    // TODO: In the future we might need mip generation mode that takes care of alpha channel properly instead of just
+    //       averaging all channels separately like it is done right now.
 };
 
 /// \brief Describes common configuration for building a category of textures.

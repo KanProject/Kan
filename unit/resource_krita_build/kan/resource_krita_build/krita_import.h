@@ -34,14 +34,18 @@
 
 KAN_C_HEADER_BEGIN
 
-/// \brief Specifies import size scale factor for Krita files with particular name suffix.
+/// \brief Specifies import size scale factor for Krita files with particular name suffix or prefix.
+/// \invariant Either suffix or prefix must be not NULL.
 /// \details During content creation, it is usually much more convenient to use big image sizes as it interacts
 ///          better with how pen-based tools work during drawing. As a result, these images should be scaled down,
 ///          usually with 0.5 or 0.25 factor. And this is mostly fine from content creation point of view as hand-drawn
 ///          images are almost never pixel perfect and are expected to be scaled down a little bit.
 struct kan_resource_krita_scale_rule_t
 {
-    /// \brief This scale rule will be applied if third party resource name ends with this string.
+    /// \brief If not NULL, this scale rule will be applied if third party resource name begins with this string.
+    kan_interned_string_t prefix;
+    
+    /// \brief If not NULL, this scale rule will be applied if third party resource name ends with this string.
     /// \warning Should include ".kra" as Krita files will always end with ".kra" extension and
     ///          this extension will be a part of imported third party resource name.
     kan_interned_string_t suffix;

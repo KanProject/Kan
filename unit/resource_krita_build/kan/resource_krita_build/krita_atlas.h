@@ -68,11 +68,9 @@ struct kan_resource_krita_atlas_t
     /// \brief Fixed height to be used for pages.
     kan_instance_size_t page_height;
 
-    /// \brief Size of a border line between several entries to avoid color bleeding to neighboring entries.
-    kan_instance_size_t border_size;
-
-    /// \brief Color of the border line in linear format.
-    struct kan_color_linear_t border;
+    /// \brief Size of a padding around the image filled with edge pixel values of said image.
+    /// \details See `kan_resource_atlas_header_t::padding_size`.
+    kan_instance_size_t padding_size;
 
     /// \brief List of sources used to populate atlas.
     KAN_REFLECTION_DYNAMIC_ARRAY_TYPE (struct kan_resource_krita_atlas_source_t)

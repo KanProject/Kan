@@ -70,9 +70,7 @@ void kan_resource_atlas_header_init (struct kan_resource_atlas_header_t *instanc
 {
     instance->page_width = 2048u;
     instance->page_height = 2048u;
-
-    instance->border_size = 1u;
-    instance->border = kan_make_color_linear (0.0f, 0.0f, 0.0f, 0.0f);
+    instance->padding_size = 1u;
 
     kan_dynamic_array_init (&instance->entries, 0u, sizeof (struct kan_resource_atlas_entry_header_t),
                             alignof (struct kan_resource_atlas_entry_header_t), kan_allocation_group_stack_get ());
@@ -253,25 +251,25 @@ static enum kan_resource_build_rule_result_t atlas_build (struct kan_resource_bu
                 return KAN_RESOURCE_BUILD_RULE_FAILURE;
             }
 
-            if (image_data.width > input->page_width - input->border_size * 2u)
+            if (image_data.width > input->page_width - input->padding_size * 2u)
             {
                 KAN_LOG (resource_render_foundation_atlas, KAN_LOG_ERROR,
                          "Failed to add image at \"%s\" to atlas \"%s\": its width %u is too big for atlas page width "
-                         "%u (border %u).",
+                         "%u (padding %u).",
                          context->primary_third_party_path, context->primary_name, (unsigned int) image_data.width,
-                         (unsigned int) image_data.height, (unsigned int) input->border_size)
+                         (unsigned int) image_data.height, (unsigned int) input->page_width)
 
                 kan_image_raw_data_shutdown (&image_data);
                 return KAN_RESOURCE_BUILD_RULE_FAILURE;
             }
 
-            if (image_data.height > input->page_height - input->border_size * 2u)
+            if (image_data.height > input->page_height - input->padding_size * 2u)
             {
                 KAN_LOG (resource_render_foundation_atlas, KAN_LOG_ERROR,
                          "Failed to add image at \"%s\" to atlas \"%s\": its height %u is too big for atlas page "
-                         "height %u (border %u).",
+                         "height %u (padding %u).",
                          context->primary_third_party_path, context->primary_name, (unsigned int) image_data.width,
-                         (unsigned int) image_data.height, (unsigned int) input->border_size)
+                         (unsigned int) image_data.height, (unsigned int) input->padding_size)
 
                 kan_image_raw_data_shutdown (&image_data);
                 return KAN_RESOURCE_BUILD_RULE_FAILURE;
@@ -439,13 +437,13 @@ static enum kan_resource_build_rule_result_t atlas_build (struct kan_resource_bu
         build_context.pages_needed = 1u;
         struct atlas_allocation_pin_t *first_pin =
             kan_allocate_batched (build_context.main_allocation_group, sizeof (struct atlas_allocation_pin_t));
-        const kan_instance_size_t cut_out_size = KAN_MAX (KAN_RESOURCE_RF_ATLAS_CUT_OUT_SIZE, input->border_size);
+        const kan_instance_size_t cut_out_size = KAN_MAX (KAN_RESOURCE_RF_ATLAS_CUT_OUT_SIZE, input->padding_size);
 
         first_pin->page = 0u;
-        first_pin->x = input->border_size;
-        first_pin->y = input->border_size;
-        first_pin->width = input->page_width - input->border_size * 2u;
-        first_pin->height = input->page_height - input->border_size * 2u;
+        first_pin->x = input->padding_size;
+        first_pin->y = input->padding_size;
+        first_pin->width = input->page_width - input->padding_size * 2u;
+        first_pin->height = input->page_height - input->padding_size * 2u;
         kan_bd_list_add (&build_context.allocation_pins, NULL, &first_pin->node);
 
         for (kan_memory_size_t index = 0u; index < build_context.sorted_images.size; ++index)
@@ -477,10 +475,10 @@ static enum kan_resource_build_rule_result_t atlas_build (struct kan_resource_bu
                 suitable_pin->page = build_context.pages_needed;
                 ++build_context.pages_needed;
 
-                suitable_pin->x = input->border_size;
-                suitable_pin->y = input->border_size;
-                suitable_pin->width = input->page_width - input->border_size * 2u;
-                suitable_pin->height = input->page_height - input->border_size * 2u;
+                suitable_pin->x = input->padding_size;
+                suitable_pin->y = input->padding_size;
+                suitable_pin->width = input->page_width - input->padding_size * 2u;
+                suitable_pin->height = input->page_height - input->padding_size * 2u;
                 kan_bd_list_add (&build_context.allocation_pins, NULL, &suitable_pin->node);
             }
 
@@ -496,9 +494,9 @@ static enum kan_resource_build_rule_result_t atlas_build (struct kan_resource_bu
 
                 bottom_pin->page = suitable_pin->page;
                 bottom_pin->x = suitable_pin->x;
-                bottom_pin->y = suitable_pin->y + image_node->target_height + input->border_size;
+                bottom_pin->y = suitable_pin->y + image_node->target_height + input->padding_size * 2u;
                 bottom_pin->width = suitable_pin->width;
-                bottom_pin->height = suitable_pin->height - image_node->target_height - input->border_size;
+                bottom_pin->height = suitable_pin->height - image_node->target_height - input->padding_size * 2u;
                 kan_bd_list_add (&build_context.allocation_pins, suitable_pin->node.next, &bottom_pin->node);
             }
 
@@ -512,8 +510,8 @@ static enum kan_resource_build_rule_result_t atlas_build (struct kan_resource_bu
             if (suitable_pin->width > cut_out_size)
             {
                 // Add border between allocations.
-                suitable_pin->x += input->border_size;
-                suitable_pin->width -= input->border_size;
+                suitable_pin->x += input->padding_size * 2u;
+                suitable_pin->width -= input->padding_size * 2u;
             }
             else
             {
@@ -531,38 +529,69 @@ static enum kan_resource_build_rule_result_t atlas_build (struct kan_resource_bu
         const kan_instance_size_t page_offset = page_size * 4u;
         kan_dynamic_array_set_capacity (&output->data, output->page_count * page_offset);
         output->data.size = output->data.capacity;
+        memset (output->data.data, 0, output->data.size);
 
-        const uint8_t border_r = (uint8_t) roundf (255.0f * kan_color_transfer_rgb_to_srgb (input->border.r));
-        const uint8_t border_g = (uint8_t) roundf (255.0f * kan_color_transfer_rgb_to_srgb (input->border.g));
-        const uint8_t border_b = (uint8_t) roundf (255.0f * kan_color_transfer_rgb_to_srgb (input->border.b));
-        const uint8_t border_a = (uint8_t) roundf (255.0f * input->border.a);
-
-        // Start by filling everything in the atlas with border color.
-        for (kan_memory_size_t pixel_index = 0u; pixel_index < build_context.pages_needed * page_size; ++pixel_index)
-        {
-            output->data.data[pixel_index * 4u] = border_r;
-            output->data.data[pixel_index * 4u + 1u] = border_g;
-            output->data.data[pixel_index * 4u + 2u] = border_b;
-            output->data.data[pixel_index * 4u + 3u] = border_a;
-        }
-
-        // Now write images into their allocated space.
+        // Write images into their allocated space.
         for (kan_memory_size_t index = 0u; index < build_context.sorted_images.size; ++index)
         {
             struct atlas_image_node_t *image_node =
                 ((struct atlas_image_node_t **) build_context.sorted_images.data)[index];
             const kan_instance_size_t page_base_pixel = image_node->allocated_page * page_size;
 
-            for (kan_instance_size_t image_y = 0u; image_y < image_node->target_height; ++image_y)
+            KAN_ASSERT (image_node->allocated_x >= input->padding_size)
+            KAN_ASSERT (image_node->allocated_y >= input->padding_size)
+            KAN_ASSERT (image_node->allocated_x + image_node->target_width <= output->page_width - input->padding_size)
+            KAN_ASSERT (image_node->allocated_y + image_node->target_height <=
+                        output->page_height - input->padding_size)
+
+            for (kan_instance_size_t output_y = image_node->allocated_y - input->padding_size;
+                 output_y < image_node->allocated_y + image_node->target_height + input->padding_size; ++output_y)
             {
-                const kan_instance_size_t image_row_pixel =
-                    (image_node->target_y + image_y) * image_node->raw_data.width + image_node->target_x;
-
+                kan_instance_size_t source_image_y;
+                if (output_y < image_node->allocated_y)
+                {
+                    source_image_y = image_node->target_y;
+                }
+                else if (output_y >= image_node->allocated_y + image_node->target_height)
+                {
+                    source_image_y = image_node->target_y + image_node->target_height - 1u;
+                }
+                else
+                {
+                    source_image_y = image_node->target_y + (output_y - image_node->allocated_y);
+                }
+                
                 const kan_instance_size_t atlas_row_pixel =
-                    page_base_pixel + (image_node->allocated_y + image_y) * input->page_width + image_node->allocated_x;
+                    page_base_pixel + output_y * input->page_width + image_node->allocated_x;
+                
+                const kan_instance_size_t image_row_pixel =
+                    source_image_y * image_node->raw_data.width + image_node->target_x;
 
+                // Image data line.
                 memcpy (&output->data.data[atlas_row_pixel * 4u], &image_node->raw_data.data[image_row_pixel * 4u],
                         image_node->target_width * 4u);
+
+                // Left and right edges.
+                for (kan_instance_size_t offset = 0u; offset < input->padding_size; ++offset)
+                {
+                    output->data.data[(atlas_row_pixel - offset - 1u) * 4u] =
+                        image_node->raw_data.data[image_row_pixel * 4u];
+                    output->data.data[(atlas_row_pixel - offset - 1u) * 4u + 1u] =
+                        image_node->raw_data.data[image_row_pixel * 4u + 1u];
+                    output->data.data[(atlas_row_pixel - offset - 1u) * 4u + 2u] =
+                        image_node->raw_data.data[image_row_pixel * 4u + 2u];
+                    output->data.data[(atlas_row_pixel - offset - 1u) * 4u + 3u] =
+                        image_node->raw_data.data[image_row_pixel * 4u + 3u];
+
+                    output->data.data[(atlas_row_pixel + image_node->target_width + offset) * 4u] =
+                        image_node->raw_data.data[(image_row_pixel + image_node->target_width - 1u) * 4u];
+                    output->data.data[(atlas_row_pixel + image_node->target_width + offset) * 4u + 1u] =
+                        image_node->raw_data.data[(image_row_pixel + image_node->target_width - 1u) * 4u + 1u];
+                    output->data.data[(atlas_row_pixel + image_node->target_width + offset) * 4u + 2u] =
+                        image_node->raw_data.data[(image_row_pixel + image_node->target_width - 1u) * 4u + 2u];
+                    output->data.data[(atlas_row_pixel + image_node->target_width + offset) * 4u + 3u] =
+                        image_node->raw_data.data[(image_row_pixel + image_node->target_width - 1u) * 4u + 3u];
+                }
             }
         }
     }

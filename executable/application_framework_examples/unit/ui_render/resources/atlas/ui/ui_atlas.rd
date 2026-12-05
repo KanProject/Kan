@@ -2,14 +2,6 @@
 page_width = 512
 page_height = 512
 
-border_size = 1
-border {
-    r = 0.0
-    g = 0.0
-    b = 0.0
-    a = 0.0
-}
-
 +entries {
     name = button_negative
     image {

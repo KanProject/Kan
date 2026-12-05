@@ -16,6 +16,7 @@ KAN_LOG_DEFINE_CATEGORY (resource_krita_import);
 
 void kan_resource_krita_scale_rule_init (struct kan_resource_krita_scale_rule_t *instance)
 {
+    instance->prefix = NULL;
     instance->suffix = NULL;
     instance->scale_factor = 1.0f;
 }
@@ -123,11 +124,26 @@ enum kan_resource_build_rule_result_t krita_import_build (struct kan_resource_bu
         struct kan_resource_krita_scale_rule_t *entry =
             &((struct kan_resource_krita_scale_rule_t *) configuration->scale_rules.data)[index];
 
-        KAN_ASSERT (entry->suffix)
-        const kan_instance_size_t suffix_length = (kan_instance_size_t) strlen (entry->suffix);
+        KAN_ASSERT (entry->prefix || entry->suffix)
+        bool prefix_passes = true;
+        bool suffix_passes = true;
 
-        if (suffix_length < name_length &&
-            memcmp (context->primary_name + (name_length - suffix_length), entry->suffix, suffix_length) == 0)
+        if (entry->prefix)
+        {
+            const kan_instance_size_t prefix_length = (kan_instance_size_t) strlen (entry->prefix);
+            prefix_passes =
+                prefix_length < name_length && memcmp (context->primary_name, entry->prefix, prefix_length) == 0;
+        }
+
+        if (entry->suffix)
+        {
+            const kan_instance_size_t suffix_length = (kan_instance_size_t) strlen (entry->suffix);
+            suffix_passes =
+                suffix_length < name_length &&
+                memcmp (context->primary_name + (name_length - suffix_length), entry->suffix, suffix_length) == 0;
+        }
+
+        if (prefix_passes && suffix_passes)
         {
             output->scale_factor = entry->scale_factor;
             break;

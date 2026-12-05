@@ -24,6 +24,14 @@
 /// Currently, we use simple sorted ladder-pin-like algorithm, but we might switch to something else later.
 /// \endparblock
 
+// TODO: We might want to implement mip generation for atlases later.
+//       If shader code remains the same (see similar note in shader), then following stuff requires attention:
+//       - Padding size must be big enough to be at least one pixel on the last mip, so 2^(mips-1).
+//       - Everything, including padding starts, must be aligned to 2^(mips-1) grid.
+//       - Autocroping should also crop in 2^(mips-1) increments.
+//       Padding can technically be removed (see note in shader) with special shader UV logic, but that would
+//       potentially break trilinear and anisotropic sampling. So might not be worth it.
+
 KAN_C_HEADER_BEGIN
 
 /// \brief Describes image that should be packed to atlas along with its configuration.
@@ -86,11 +94,11 @@ struct kan_resource_atlas_header_t
     /// \brief Fixed height to be used for pages.
     kan_instance_size_t page_height;
 
-    /// \brief Size of a border line between several entries to avoid color bleeding to neighboring entries.
-    kan_instance_size_t border_size;
-
-    /// \brief Color of the border line in linear format.
-    struct kan_color_linear_t border;
+    /// \brief Size of a padding around the image filled with edge pixel values of said image.
+    /// \details If there is no padding, then images bleed into each other with either nearest or linear sampling.
+    ///          If padding is predefined color like (0, 0, 0, 0), then it would bleed into images with sampling
+    ///          anyway and destroy tiling by creating small rare artifacts.
+    kan_instance_size_t padding_size;
 
     /// \brief List of entries to pack into the atlas.
     KAN_REFLECTION_DYNAMIC_ARRAY_TYPE (struct kan_resource_atlas_entry_header_t)

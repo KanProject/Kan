@@ -73,7 +73,15 @@ f4 sample_atlas_simplified (
     in atlas_entry entry,
     in f2 element_uv)
 {
+    // Remark.
+    // Nvidia, Texture Atlas Whitepaper, "Using Coordinates in the Zero-to-One Range" suggests using 0.5/texel_size
+    // bounds for UV to avoid needing padding entirely. However, it would still not work for mipmaps and anisotropy
+    // filtering as they affect texel size and would need custom offsets, but these offsets would only be known to
+    // hardware so we won't be able to use them. Which is why we don't bother and add padding.
+    // TODO: Technically, SPIRV has OpImageQueryLod that we can use to get the mip index and adjust coordinates properly
+    //       so we would not need padding for mips if we don't use anisotropy filter. Not sure about anisotropy though.
     f2 content_uv = element_uv;
+    
     if ((entry.flags & atlas_entry_flag_autocrop) != 0u)
     {
         content_uv = (content_uv - entry.content_offset) / entry.content_size;

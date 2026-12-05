@@ -313,6 +313,73 @@ static inline struct kan_float_vector_4_t kan_make_quaternion_from_vector_differ
     KAN_MUTE_POINTER_CONVERSION_WARNINGS_END
     return result;
 }
+
+/// \brief Addition for kan_float_vector_2_t.
+static inline struct kan_float_vector_2_t kan_float_vector_2_add (const struct kan_float_vector_2_t left,
+                                                                  const struct kan_float_vector_2_t right)
+{
+    struct kan_float_vector_2_t result;
+    KAN_MUTE_POINTER_CONVERSION_WARNINGS_BEGIN
+    glm_vec2_add (&left, &right, &result);
+    KAN_MUTE_POINTER_CONVERSION_WARNINGS_END
+    return result;
+}
+
+/// \brief Addition for kan_float_vector_3_t.
+static inline struct kan_float_vector_3_t kan_float_vector_3_add (const struct kan_float_vector_3_t left,
+                                                                  const struct kan_float_vector_3_t right)
+{
+    struct kan_float_vector_3_t result;
+    KAN_MUTE_POINTER_CONVERSION_WARNINGS_BEGIN
+    glm_vec3_add (&left, &right, &result);
+    KAN_MUTE_POINTER_CONVERSION_WARNINGS_END
+    return result;
+}
+
+/// \brief Addition for kan_float_vector_4_t.
+static inline struct kan_float_vector_4_t kan_float_vector_4_add (const struct kan_float_vector_4_t left,
+                                                                  const struct kan_float_vector_4_t right)
+{
+    struct kan_float_vector_4_t result;
+    KAN_MUTE_POINTER_CONVERSION_WARNINGS_BEGIN
+    glm_vec4_add (&left, &right, &result);
+    KAN_MUTE_POINTER_CONVERSION_WARNINGS_END
+    return result;
+}
+
+/// \brief Scale for kan_float_vector_2_t.
+static inline struct kan_float_vector_2_t kan_float_vector_2_scale (const struct kan_float_vector_2_t left,
+                                                                    const kan_floating_t right)
+{
+    struct kan_float_vector_2_t result;
+    KAN_MUTE_POINTER_CONVERSION_WARNINGS_BEGIN
+    glm_vec2_scale (&left, right, &result);
+    KAN_MUTE_POINTER_CONVERSION_WARNINGS_END
+    return result;
+}
+
+/// \brief Scale for kan_float_vector_3_t.
+static inline struct kan_float_vector_3_t kan_float_vector_3_scale (const struct kan_float_vector_3_t left,
+                                                                    const kan_floating_t right)
+{
+    struct kan_float_vector_3_t result;
+    KAN_MUTE_POINTER_CONVERSION_WARNINGS_BEGIN
+    glm_vec3_scale (&left, right, &result);
+    KAN_MUTE_POINTER_CONVERSION_WARNINGS_END
+    return result;
+}
+
+/// \brief Scale for kan_float_vector_4_t.
+static inline struct kan_float_vector_4_t kan_float_vector_4_scale (const struct kan_float_vector_4_t left,
+                                                                    const kan_floating_t right)
+{
+    struct kan_float_vector_4_t result;
+    KAN_MUTE_POINTER_CONVERSION_WARNINGS_BEGIN
+    glm_vec4_scale (&left, right, &result);
+    KAN_MUTE_POINTER_CONVERSION_WARNINGS_END
+    return result;
+}
+
 /// \brief Linear interpolation for single floating point number.
 static inline float kan_float_lerp (float left, float right, float alpha) { return glm_lerp (left, right, alpha); }
 
